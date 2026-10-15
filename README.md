@@ -69,7 +69,7 @@
 | `mod/src/**/*.java` | 🔴 低 | 反编译产物，未经编译验证 |
 | `mod/src/res/*.xml` | 🔴 低 | 反编译产物 |
 
-## 重建要点（摘自 项目索引.md）
+## 关键技术事实（摘自 项目索引.md，原样引用）
 
 - **构建链**：javac → D8 → `aapt2 compile --dir res` → `aapt2 link` → 补 `META-INF/xposed/*` → zipalign → apksigner
 - **装机**：必须先 `cp` 到 `/data/local/tmp`（`/sdcard` 是 FUSE，`pm install` 读不到）

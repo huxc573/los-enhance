@@ -82,17 +82,17 @@ com.android.providers.media.module
 
 ## 五、缺失内容（诚实清单）
 
-| 缺失项 | 影响 | 可否补 |
-|---|---|---|
-| `signing/eta.ks` | 无法用原签名 | 需重建证书（密码已知 `android`）|
-| `build.sh` | 无法一键构建 | 可参照 `docs/项目索引.md` ① 节重写 |
-| `scripts/pack_payload.py` | 打包步骤缺失 | 逻辑简单（补 META-INF/xposed）|
-| `libs/r8.jar` | 无法 D8 | 可从 Google 下载 |
-| `CHANGELOG.md` / `README.md` | 历史记录不全 | 仅存 0.5.1 部分 |
-| `refs/official-rom/` | 固件提取物（4274 文件）| 与模块功能无关，可不补 |
-| `.git/` | 无历史 | 已初始化新仓库 |
+| 缺失项 | 影响 |
+|---|---|
+| `signing/` 下签名材料 | 无法用原签名构建 |
+| `build.sh` | 无法一键构建 |
+| `scripts/pack_payload.py` | 打包步骤缺失 |
+| `libs/r8.jar` | 无法 D8 |
+| `CHANGELOG.md` / `README.md` | 历史记录不全，仅存 0.5.1 部分 |
+| `refs/official-rom/` | 固件提取物（4274 文件），与模块功能无关 |
+| `.git/` | 无原始历史 |
 
-## 六、关键技术结论（摘自 项目索引.md，供重建参考）
+## 六、关键技术事实（摘自 项目索引.md，原样引用）
 
 - **构建链**：javac → D8 → aapt2 compile → aapt2 link → pack_payload → zipalign → apksigner
 - **装机**：`pm install -r -d`（**必须先 cp 到 /data/local/tmp**，/sdcard 是 FUSE 装不上）
@@ -100,10 +100,16 @@ com.android.providers.media.module
 - **读私有文件**：`nsenter -t 1 -m -- cmd sh -c`（普通 root shell 读不到 /data/data）
 - **配置通道**：libxposed 102 的 RemotePreferences（`XposedInterface.getRemotePreferences`）
 
-## 七、下一步建议
+## 七、包内各部分可信度
 
-1. **立即把本包推送到私有 GitHub 仓库** —— 这是项目唯一留存，不再有第二份
-2. 重建 `signing/eta.ks`（或用新证书，反正要重新装）
-3. 参照 `docs/项目索引.md` 重写 `build.sh`
-4. 补齐 `libs/r8.jar`
-5. 用新构建的 APK 核对能否编译通过（38 个类应从反编译版本可用）
+| 路径 | 可信度 | 来源 |
+|---|---|---|
+| `apks/*.apk` | 高 | 原始构建产物，未改动 |
+| `patches/*.py` | 高 | 原始文件，未改动 |
+| `docs/项目索引.md` | 高 | 原始文档转存 |
+| `refs/lsposed-backup/` | 高 | 原始备份 |
+| `mod/META-INF/xposed/` | 高 | 从 APK 直接提取 |
+| `mod/libs/libxposed/` | 中 | 同款依赖，取自另一项目 |
+| `mod/AndroidManifest.xml` | 中 | 反编译重建，符号引用需还原 |
+| `mod/src/**/*.java` | 低 | 反编译产物，未经编译验证 |
+| `mod/src/res/*.xml` | 低 | 反编译产物 |
