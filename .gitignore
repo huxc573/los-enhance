@@ -1,0 +1,11 @@
+# 构建中间产物
+build/
+*.dex
+*.class
+# 签名材料（不入库）
+signing/
+*.ks
+*.keystore
+# 临时
+*.tmp
+*.log

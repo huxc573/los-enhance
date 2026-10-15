@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LOS Enhance</string>
+    <string name="lock_widget_desc">一键锁屏</string>
+    <string name="module_description">桌面增强：文件夹网格列数/行数可自定义（默认 3x5）；最近任务可锁定，锁定的任务在「全部清除」时保留。设置界面可直接修改。</string>
+</resources>

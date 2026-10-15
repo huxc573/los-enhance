@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LOS Enhance AndroidManifest.xml —— 从已装 APK v0.7.2 (vc61) 反编译重建
+  来源：aapt2 dump xmltree（原 XML 已被编译，此为还原版本）
+  注意：属性顺序与注释与原始源码可能有差异；资源引用用 @0x7f... 形式标记，
+        实际构建时需换成 @mipmap/ic_launcher 等符号引用。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.huxc573.losenhance"
+    android:versionCode="61"
+    android:versionName="0.7.2"
+    android:compileSdkVersion="34"
+    android:compileSdkVersionCodename="14">
+
+    <uses-sdk
+        android:minSdkVersion="30"
+        android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <application
+        android:label="LOS Enhance"
+        android:icon="@0x7f020000"
+        android:roundIcon="@0x7f020001"
+        android:description="@0x7f030002"
+        android:hasCode="true">
+
+        <!-- libxposed API 102 服务提供者 -->
+        <provider
+            android:name="io.github.libxposed.service.XposedProvider"
+            android:authorities="io.github.huxc573.losenhance.XposedService"
+            android:exported="true" />
+
+        <!-- 设置界面（抽屉入口） -->
+        <activity
+            android:name=".SettingsActivity"
+            android:label="LOS Enhance 设置"
+            android:icon="@0x7f020002"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 一键锁屏：抽屉图标入口 -->
+        <activity
+            android:name=".LockActivity"
+            android:theme="@0x01030010"
+            android:label="一键锁屏"
+            android:icon="@0x7f020000"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 一键锁屏：动态快捷方式 / 微件-快捷方式入口 -->
+        <activity
+            android:name=".LockShortcutActivity"
+            android:theme="@0x01030055"
+            android:label="一键锁屏"
+            android:exported="true"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- 应用管理（分身） -->
+        <activity
+            android:name=".CloneAppsActivity"
+            android:label="应用管理"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <!-- 打开「正在运行的服务」（无界面中转） -->
+        <activity
+            android:name=".OpenServicesActivity"
+            android:theme="@0x01030010"
+            android:label="打开正在运行的服务"
+            android:exported="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+    </application>
+</manifest>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/lock_closed"
+        android:enabled="true"
+        android:shortcutId="lock_screen"
+        android:shortcutShortLabel="@string/lock_widget_desc"
+        android:shortcutLongLabel="@string/lock_widget_desc">
+        <intent
+            android:targetPackage="io.github.huxc573.losenhance"
+            android:action="android.intent.action.MAIN"
+            android:targetClass="io.github.huxc573.losenhance.LockShortcutActivity"/>
+    </shortcut>
+</shortcuts>
