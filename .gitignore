@@ -7,3 +7,4 @@ signing/
 *.tmp
 *.log
 *.tar.gz
+apks/

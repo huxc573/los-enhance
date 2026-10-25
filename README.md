@@ -50,16 +50,19 @@
 │   ├── libs/libxposed/          ← 依赖 jar（复用同款，可信）
 │   └── src/                     ← 38 个反编译 .java + 15 个资源 XML
 ├── patches/                     ← 34 个历史补丁脚本（真实文件）
-├── apks/                        ← 18 个历史构建产物（真实文件）
+├── baseline/                    ← 可回退原版 APK（0.7.2/vc61）
+├── build/                       ← 构建输出（git 忽略，只留当次产物）
 ├── docs/项目索引.md             ← 488 行技术文档（可信）
 └── refs/lsposed-backup/         ← LSPosed 配置备份（真实文件）
 ```
+
+> 历史构建产物已不入库。发布产物见 GitHub Releases；仅本地参照的原版包放 `baseline/`。
 
 ## 目录内各部分的可信度
 
 | 路径 | 可信度 | 来源 |
 |---|---|---|
-| `apks/*.apk` | 🟢 高 | 原始文件，未改动 |
+| `baseline/*.apk` | 🟢 高 | 原版备份，未改动 |
 | `patches/*.py` | 🟢 高 | 原始文件，未改动 |
 | `docs/项目索引.md` | 🟢 高 | 原始文件转存 |
 | `refs/lsposed-backup/` | 🟢 高 | 原始备份 |
