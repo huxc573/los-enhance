@@ -423,12 +423,8 @@ public class SettingsActivity extends Activity {
         linearLayout7.addView(textViewTabButton);
         linearLayout7.addView(textViewTabButton2);
         textViewTabButton.setTextColor(ACCENT);
-        textViewTabButton.setOnClickListener(new View.OnClickListener(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.8
-            final /* synthetic */ SettingsActivity this$0;
+        textViewTabButton.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.8
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
@@ -439,12 +435,8 @@ public class SettingsActivity extends Activity {
                 textViewTabButton2.setTextColor(SettingsActivity.TXT_DIM);
             }
         });
-        textViewTabButton2.setOnClickListener(new View.OnClickListener(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.9
-            final /* synthetic */ SettingsActivity this$0;
+        textViewTabButton2.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.9
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
@@ -453,7 +445,7 @@ public class SettingsActivity extends Activity {
                 linearLayout6.setVisibility(0);
                 textViewTabButton.setTextColor(SettingsActivity.TXT_DIM);
                 textViewTabButton2.setTextColor(SettingsActivity.ACCENT);
-                this.this$0.cloneRefresh();
+                SettingsActivity.this.cloneRefresh();
             }
         });
         linearLayout.addView(linearLayout7);
@@ -787,37 +779,27 @@ public class SettingsActivity extends Activity {
         if (textView != null) {
             textView.setText(z ? "正在切换为共享…" : "正在恢复独立…");
         }
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.15
-            final /* synthetic */ SettingsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.15
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
                 final int iApply = CloneMedia.apply(z);
-                this.this$0.prefs.edit().putBoolean(Config.KEY_CLONE_SHARE_MEDIA, z).apply();
-                SettingsActivity settingsActivity = this.this$0;
+                SettingsActivity.this.prefs.edit().putBoolean(Config.KEY_CLONE_SHARE_MEDIA, z).apply();
                 final boolean z2 = z;
-                settingsActivity.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.15.1
-                    final /* synthetic */ AnonymousClass15 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.15.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
                         String str;
-                        SettingsActivity settingsActivity2 = this.this$1.this$0;
                         if (iApply < 0) {
                             str = "切换失败（需要 root）";
                         } else {
                             str = z2 ? "已对 " + iApply + " 个分身开启共享" : "已对 " + iApply + " 个分身恢复独立";
                         }
-                        Toast.makeText(settingsActivity2, str, 1).show();
-                        this.this$1.this$0.refreshShareMediaStatus();
+                        Toast.makeText(SettingsActivity.this, str, 1).show();
+                        SettingsActivity.this.refreshShareMediaStatus();
                     }
                 });
             }
@@ -833,12 +815,8 @@ public class SettingsActivity extends Activity {
             @Override // java.lang.Runnable
             public void run() {
                 final String strStatus = CloneMedia.status();
-                SettingsActivity.this.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.16.1
-                    final /* synthetic */ AnonymousClass16 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.16.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
@@ -877,12 +855,8 @@ public class SettingsActivity extends Activity {
                     sb.append("\n").append((String) arrayList.get(0));
                 }
                 final String string = sb.toString();
-                SettingsActivity.this.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.17.1
-                    final /* synthetic */ AnonymousClass17 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.17.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
@@ -927,40 +901,28 @@ public class SettingsActivity extends Activity {
             LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
             layoutParams.topMargin = dp(10);
             linearLayout3.setLayoutParams(layoutParams);
-            linearLayout3.addView(cloneButton("管理应用", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.18
-                final /* synthetic */ SettingsActivity this$0;
+            linearLayout3.addView(cloneButton("管理应用", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.18
 
-                {
-                    this.this$0 = this;
-                }
 
                 @Override // java.lang.Runnable
                 public void run() {
-                    this.this$0.cloneManageApps(profile);
+                    SettingsActivity.this.cloneManageApps(profile);
                 }
             }));
-            linearLayout3.addView(cloneButton("统一后缀", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.19
-                final /* synthetic */ SettingsActivity this$0;
+            linearLayout3.addView(cloneButton("统一后缀", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.19
 
-                {
-                    this.this$0 = this;
-                }
 
                 @Override // java.lang.Runnable
                 public void run() {
-                    this.this$0.cloneRename(profile);
+                    SettingsActivity.this.cloneRename(profile);
                 }
             }));
-            linearLayout3.addView(cloneDangerButton("删除", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.20
-                final /* synthetic */ SettingsActivity this$0;
+            linearLayout3.addView(cloneDangerButton("删除", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.20
 
-                {
-                    this.this$0 = this;
-                }
 
                 @Override // java.lang.Runnable
                 public void run() {
-                    this.this$0.cloneConfirmRemove(profile);
+                    SettingsActivity.this.cloneConfirmRemove(profile);
                 }
             }));
             linearLayout2.addView(linearLayout3);
@@ -978,18 +940,18 @@ public class SettingsActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void cloneCreate() {
-        final int iNextFreeCloneId;
+        final int iNextFreeCloneIdRaw;
         String str;
         EditText editText = this.cloneNameInput;
-        final String strSanitizeName = Clones.sanitizeName((editText == null || editText.getText() == null) ? "" : this.cloneNameInput.getText().toString());
+        String strSanitizeName = Clones.sanitizeName((editText == null || editText.getText() == null) ? "" : this.cloneNameInput.getText().toString());
         if (strSanitizeName.length() == 0) {
             strSanitizeName = Clones.nextDefaultName(this.lastClones);
         }
         EditText editText2 = this.cloneIdInput;
         if (editText2 != null && editText2.getText() != null && this.cloneIdInput.getText().toString().trim().length() > 0) {
             try {
-                iNextFreeCloneId = Integer.parseInt(this.cloneIdInput.getText().toString().trim());
-                if (iNextFreeCloneId < 10 || iNextFreeCloneId > 999) {
+                iNextFreeCloneIdRaw = Integer.parseInt(this.cloneIdInput.getText().toString().trim());
+                if (iNextFreeCloneIdRaw < 10 || iNextFreeCloneIdRaw > 999) {
                     Toast.makeText(this, "目标 ID 需要在 10..999 之间", 1).show();
                     return;
                 }
@@ -998,12 +960,17 @@ public class SettingsActivity extends Activity {
                 return;
             }
         } else {
-            iNextFreeCloneId = -1;
+            iNextFreeCloneIdRaw = -1;
         }
-        if (iNextFreeCloneId < 0 && (iNextFreeCloneId = Clones.nextFreeCloneId(this.lastClones)) < 0) {
-            Toast.makeText(this, "900..999 都用完了，请手动指定 ID", 1).show();
-            return;
+        int tmpCloneId = iNextFreeCloneIdRaw;
+        if (tmpCloneId < 0) {
+            tmpCloneId = Clones.nextFreeCloneId(this.lastClones);
+            if (tmpCloneId < 0) {
+                Toast.makeText(this, "900..999 都用完了，请手动指定 ID", 1).show();
+                return;
+            }
         }
+        final int iNextFreeCloneId = tmpCloneId;
         TextView textView = this.cloneStatus;
         if (iNextFreeCloneId > 0) {
             str = "正在新建分身「" + strSanitizeName + "」，目标 ID " + iNextFreeCloneId + "…";
@@ -1011,12 +978,9 @@ public class SettingsActivity extends Activity {
             str = "正在新建分身「" + strSanitizeName + "」…";
         }
         textView.setText(str);
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.21
-            final /* synthetic */ SettingsActivity this$0;
+        final String strSanitizeNameFinal = strSanitizeName;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.21
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
@@ -1025,16 +989,12 @@ public class SettingsActivity extends Activity {
                     Clones.Out outWriteTargetIdRequest = Clones.writeTargetIdRequest(i);
                     if (!outWriteTargetIdRequest.ok()) {
                         final String strBrief = outWriteTargetIdRequest.brief();
-                        this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.21.1
-                            final /* synthetic */ AnonymousClass21 this$1;
+                        SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.21.1
 
-                            {
-                                this.this$1 = this;
-                            }
 
                             @Override // java.lang.Runnable
                             public void run() {
-                                Toast.makeText(this.this$1.this$0, "写目标 ID 请求失败：" + strBrief, 1).show();
+                                Toast.makeText(SettingsActivity.this, "写目标 ID 请求失败：" + strBrief, 1).show();
                             }
                         });
                         return;
@@ -1044,33 +1004,29 @@ public class SettingsActivity extends Activity {
                     } catch (InterruptedException e) {
                     }
                 }
-                final CloneTransaction.Result resultCreateProfile = CloneTransaction.createProfile(strSanitizeName);
+                final CloneTransaction.Result resultCreateProfile = CloneTransaction.createProfile(strSanitizeNameFinal);
                 if (iNextFreeCloneId > 0) {
                     Clones.clearTargetIdRequest();
                 }
                 final boolean zOk = resultCreateProfile.ok();
-                this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.21.2
-                    final /* synthetic */ AnonymousClass21 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.21.2
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
-                        if (this.this$1.this$0.isFinishing()) {
+                        if (SettingsActivity.this.isFinishing()) {
                             return;
                         }
-                        Toast.makeText(this.this$1.this$0, resultCreateProfile.brief(), 1).show();
+                        Toast.makeText(SettingsActivity.this, resultCreateProfile.brief(), 1).show();
                         if (zOk) {
-                            if (this.this$1.this$0.cloneNameInput != null) {
-                                this.this$1.this$0.cloneNameInput.setText("");
+                            if (SettingsActivity.this.cloneNameInput != null) {
+                                SettingsActivity.this.cloneNameInput.setText("");
                             }
-                            if (this.this$1.this$0.cloneIdInput != null) {
-                                this.this$1.this$0.cloneIdInput.setText("");
+                            if (SettingsActivity.this.cloneIdInput != null) {
+                                SettingsActivity.this.cloneIdInput.setText("");
                             }
                         }
-                        this.this$1.this$0.cloneRefresh();
+                        SettingsActivity.this.cloneRefresh();
                     }
                 });
             }
@@ -1105,26 +1061,18 @@ public class SettingsActivity extends Activity {
         linearLayout.addView(editText);
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
-        linearLayout2.addView(cloneButton("保存", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.22
-            final /* synthetic */ SettingsActivity this$0;
+        linearLayout2.addView(cloneButton("保存", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.22
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
                 String string = editText.getText() == null ? "" : editText.getText().toString();
                 dialog.dismiss();
-                this.this$0.doCloneRename(profile, string);
+                SettingsActivity.this.doCloneRename(profile, string);
             }
         }));
-        linearLayout2.addView(cloneButton("取消", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.23
-            final /* synthetic */ SettingsActivity this$0;
+        linearLayout2.addView(cloneButton("取消", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.23
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
@@ -1140,12 +1088,8 @@ public class SettingsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public void doCloneRename(final Clones.Profile profile, final String str) {
         this.cloneStatus.setText("正在改名…");
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.24
-            final /* synthetic */ SettingsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.24
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
@@ -1154,20 +1098,16 @@ public class SettingsActivity extends Activity {
                     Thread.sleep(2500L);
                 } catch (InterruptedException e) {
                 }
-                this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.24.1
-                    final /* synthetic */ AnonymousClass24 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.24.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
-                        if (this.this$1.this$0.isFinishing()) {
+                        if (SettingsActivity.this.isFinishing()) {
                             return;
                         }
-                        Toast.makeText(this.this$1.this$0, outRequestRename.ok() ? "改名请求已发出" : "改名失败：" + outRequestRename.brief(), 1).show();
-                        this.this$1.this$0.cloneRefresh();
+                        Toast.makeText(SettingsActivity.this, outRequestRename.ok() ? "改名请求已发出" : "改名失败：" + outRequestRename.brief(), 1).show();
+                        SettingsActivity.this.cloneRefresh();
                     }
                 });
             }
@@ -1176,16 +1116,12 @@ public class SettingsActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void cloneConfirmRemove(final Clones.Profile profile) {
-        confirmDialog("删除分身", "确定删除用户 " + profile.id + "（" + profile.label() + "）？\n该分身里安装的应用和数据都会一起删除，无法恢复。", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.25
-            final /* synthetic */ SettingsActivity this$0;
+        confirmDialog("删除分身", "确定删除用户 " + profile.id + "（" + profile.label() + "）？\n该分身里安装的应用和数据都会一起删除，无法恢复。", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.25
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
-                this.this$0.cloneRemove(profile);
+                SettingsActivity.this.cloneRemove(profile);
             }
         });
     }
@@ -1193,31 +1129,22 @@ public class SettingsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public void cloneRemove(final Clones.Profile profile) {
         this.cloneStatus.setText("正在删除分身 " + profile.id + "…");
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.26
-            final /* synthetic */ SettingsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.26
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
                 final Clones.Out outRemove = Clones.remove(profile.id);
-                this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.26.1
-                    final /* synthetic */ AnonymousClass26 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.26.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
                         StringBuilder sb;
                         String str;
-                        if (this.this$1.this$0.isFinishing()) {
+                        if (SettingsActivity.this.isFinishing()) {
                             return;
                         }
-                        SettingsActivity settingsActivity = this.this$1.this$0;
                         if (outRemove.ok()) {
                             sb = new StringBuilder();
                             str = "已删除：";
@@ -1225,8 +1152,8 @@ public class SettingsActivity extends Activity {
                             sb = new StringBuilder();
                             str = "删除失败：";
                         }
-                        Toast.makeText(settingsActivity, sb.append(str).append(outRemove.brief()).toString(), 1).show();
-                        this.this$1.this$0.cloneRefresh();
+                        Toast.makeText(SettingsActivity.this, sb.append(str).append(outRemove.brief()).toString(), 1).show();
+                        SettingsActivity.this.cloneRefresh();
                     }
                 });
             }
@@ -1282,44 +1209,32 @@ public class SettingsActivity extends Activity {
 
     private void doExportTo(final Uri uri) {
         this.backupStatus.setText("正在导出…");
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.27
-            final /* synthetic */ SettingsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.27
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
                 try {
-                    final String strExportTo = ConfigIO.exportTo(this.this$0, uri);
-                    this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.27.1
-                        final /* synthetic */ AnonymousClass27 this$1;
+                    final String strExportTo = ConfigIO.exportTo(SettingsActivity.this, uri);
+                    SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.27.1
 
-                        {
-                            this.this$1 = this;
-                        }
 
                         @Override // java.lang.Runnable
                         public void run() {
-                            if (!this.this$1.this$0.isFinishing()) {
-                                this.this$1.this$0.backupStatus.setText("已导出：" + strExportTo);
-                                Toast.makeText(this.this$1.this$0, "已导出：" + strExportTo, 1).show();
+                            if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setText("已导出：" + strExportTo);
+                                Toast.makeText(SettingsActivity.this, "已导出：" + strExportTo, 1).show();
                             }
                         }
                     });
                 } catch (Throwable th) {
-                    this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.27.2
-                        final /* synthetic */ AnonymousClass27 this$1;
+                    SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.27.2
 
-                        {
-                            this.this$1 = this;
-                        }
 
                         @Override // java.lang.Runnable
                         public void run() {
-                            if (!this.this$1.this$0.isFinishing()) {
-                                this.this$1.this$0.backupStatus.setText("导出失败：" + th);
+                            if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setText("导出失败：" + th);
                             }
                         }
                     });
@@ -1330,46 +1245,34 @@ public class SettingsActivity extends Activity {
 
     private void doImportFrom(final Uri uri) {
         this.backupStatus.setText("正在导入…");
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.28
-            final /* synthetic */ SettingsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.28
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
                 try {
-                    final int iImportFrom = ConfigIO.importFrom(this.this$0, uri);
+                    final int iImportFrom = ConfigIO.importFrom(SettingsActivity.this, uri);
                     ConfigIO.restartLauncher();
-                    this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.28.1
-                        final /* synthetic */ AnonymousClass28 this$1;
+                    SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.28.1
 
-                        {
-                            this.this$1 = this;
-                        }
 
                         @Override // java.lang.Runnable
                         public void run() {
-                            if (!this.this$1.this$0.isFinishing()) {
-                                this.this$1.this$0.backupStatus.setText("已导入 " + iImportFrom + " 项（含锁定名单），桌面已重启");
-                                Toast.makeText(this.this$1.this$0, "导入完成：" + iImportFrom + " 项", 1).show();
-                                this.this$1.this$0.recreate();
+                            if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setText("已导入 " + iImportFrom + " 项（含锁定名单），桌面已重启");
+                                Toast.makeText(SettingsActivity.this, "导入完成：" + iImportFrom + " 项", 1).show();
+                                SettingsActivity.this.recreate();
                             }
                         }
                     });
                 } catch (Throwable th) {
-                    this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.28.2
-                        final /* synthetic */ AnonymousClass28 this$1;
+                    SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.28.2
 
-                        {
-                            this.this$1 = this;
-                        }
 
                         @Override // java.lang.Runnable
                         public void run() {
-                            if (!this.this$1.this$0.isFinishing()) {
-                                this.this$1.this$0.backupStatus.setText("导入失败：" + th);
+                            if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setText("导入失败：" + th);
                             }
                         }
                     });
@@ -1390,12 +1293,8 @@ public class SettingsActivity extends Activity {
                 if (treeSetTaskLocks.size() > 0) {
                     AppPrefs.get(SettingsActivity.this).edit().putString(SettingsActivity.LOCK_MIRROR, SettingsActivity.joinLines(treeSetTaskLocks)).commit();
                 }
-                SettingsActivity.this.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.29.1
-                    final /* synthetic */ AnonymousClass29 this$1;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.29.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
@@ -1446,12 +1345,8 @@ public class SettingsActivity extends Activity {
                     }
                     ConfigIO.writeTaskLocks(arrayList);
                     ConfigIO.restartLauncher();
-                    SettingsActivity.this.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.30.1
-                        final /* synthetic */ AnonymousClass30 this$1;
+                    SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.30.1
 
-                        {
-                            this.this$1 = this;
-                        }
 
                         @Override // java.lang.Runnable
                         public void run() {
@@ -1461,12 +1356,8 @@ public class SettingsActivity extends Activity {
                         }
                     });
                 } catch (Throwable th) {
-                    SettingsActivity.this.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.30.2
-                        final /* synthetic */ AnonymousClass30 this$1;
+                    SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.30.2
 
-                        {
-                            this.this$1 = this;
-                        }
 
                         @Override // java.lang.Runnable
                         public void run() {
@@ -1489,12 +1380,8 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
         layoutParams.rightMargin = dp(6);
         button.setLayoutParams(layoutParams);
-        button.setOnClickListener(new View.OnClickListener(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.31
-            final /* synthetic */ SettingsActivity this$0;
+        button.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.31
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
@@ -1535,12 +1422,8 @@ public class SettingsActivity extends Activity {
         linearLayout.addView(textView2);
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
-        linearLayout2.addView(cloneDangerButton("确定", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.32
-            final /* synthetic */ SettingsActivity this$0;
+        linearLayout2.addView(cloneDangerButton("确定", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.32
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
@@ -1548,12 +1431,8 @@ public class SettingsActivity extends Activity {
                 runnable.run();
             }
         }));
-        linearLayout2.addView(cloneButton("取消", new Runnable(this) { // from class: io.github.huxc573.losenhance.SettingsActivity.33
-            final /* synthetic */ SettingsActivity this$0;
+        linearLayout2.addView(cloneButton("取消", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.33
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {

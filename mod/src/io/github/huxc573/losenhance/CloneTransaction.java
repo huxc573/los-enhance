@@ -137,17 +137,18 @@ public final class CloneTransaction {
                     return rollback(result2, "启动分身异常：" + th4);
                 }
             } catch (Throwable th5) {
-                result = result2;
-                th = th5;
                 if (iLastCreatedUserId > 0) {
-                    return rollback(result, "未预期异常：" + th);
+                    return rollback(result2, "未预期异常：" + th5);
                 }
-                result.error = "未预期异常：" + th;
-                return result;
+                result2.error = "未预期异常：" + th5;
+                return result2;
             }
         } catch (Throwable th6) {
-            th = th6;
+            ALog.log("clone transaction failed: " + th6);
         }
+        Result fail = new Result(0, true);
+        fail.error = "创建失败（未预期异常）";
+        return fail;
     }
 
     public static String sanityCheck(int i) {

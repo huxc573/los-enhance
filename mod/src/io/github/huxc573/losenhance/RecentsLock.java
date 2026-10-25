@@ -428,41 +428,25 @@ public final class RecentsLock {
                                             obj3 = objNewInstance;
                                             break;
                                         } catch (Throwable th4) {
-                                            th = th4;
-                                            if (th instanceof InvocationTargetException) {
-                                                th = ((InvocationTargetException) th).getCause();
+                                            Throwable cause = th4;
+                                            if (cause instanceof InvocationTargetException) {
+                                                cause = ((InvocationTargetException) cause).getCause();
                                             }
-                                            log("lock option: ctor fail ctx=" + (context2 == context ? str8 : str) + str3 + iArr[0] + "," + iArr[1] + " -> " + th);
+                                            log("lock option: ctor fail ctx=" + (context2 == context ? str8 : str) + str3 + iArr[0] + "," + iArr[1] + " -> " + cause);
                                             i5++;
-                                            str5 = str;
-                                            str6 = str2;
-                                            onLongClickListener2 = onLongClickListener;
-                                            str3 = str3;
+                                            continue;
                                         }
-                                    } catch (Throwable th5) {
-                                        th = th5;
-                                        onLongClickListener = onLongClickListener2;
+} catch (Throwable th5) {
+                                        continue;
                                     }
-                                } catch (Throwable th6) {
-                                    th = th6;
-                                    onLongClickListener = onLongClickListener2;
-                                }
-                            } catch (Throwable th7) {
-                                th = th7;
-                                onLongClickListener = onLongClickListener2;
-                            }
-                            log("lock option: ctor fail ctx=" + (context2 == context ? str8 : str) + str3 + iArr[0] + "," + iArr[1] + " -> " + th);
-                            i5++;
-                            str5 = str;
-                            str6 = str2;
-                            onLongClickListener2 = onLongClickListener;
-                            str3 = str3;
+} catch (Throwable th6) {
+                                        continue;
+                                    }
+} catch (Throwable th7) {
+                                        continue;
+                                    }
                         }
                         i4++;
-                        str5 = str;
-                        str6 = str2;
-                        onLongClickListener2 = onLongClickListener;
-                        str3 = str3;
                     }
                     if (obj3 == null) {
                         log("lock option: 所有构造组合都失败，放弃注入");
@@ -941,15 +925,16 @@ public final class RecentsLock {
     }
 
     private static View buildLockItem(final View view, View view2, final String str) {
-        final View viewCloneViewTree;
         boolean zIsLocked = isLocked(str);
         Context context = view.getContext();
+        View tmpClone;
         try {
-            viewCloneViewTree = cloneViewTree(view2, context);
+            tmpClone = cloneViewTree(view2, context);
         } catch (Throwable th) {
             log("clone menu item failed: " + th);
-            viewCloneViewTree = null;
+            tmpClone = null;
         }
+        final View viewCloneViewTree = tmpClone;
         if (!(viewCloneViewTree instanceof View)) {
             log("clone menu item null -> manual fallback");
             return buildLockItemManual(view, view2, context, str);
@@ -1562,11 +1547,15 @@ public final class RecentsLock {
     private static Object proxyInstance(Class<?> cls) {
         for (Field field : cls.getDeclaredFields()) {
             if (Modifier.isStatic(field.getModifiers()) && cls.isAssignableFrom(field.getType())) {
-                field.setAccessible(true);
-                Object obj = field.get(null);
-                if (obj != null) {
-                    log("SystemUiProxy instance from field " + field.getName());
-                    return obj;
+                try {
+                    field.setAccessible(true);
+                    Object obj = field.get(null);
+                    if (obj != null) {
+                        log("SystemUiProxy instance from field " + field.getName());
+                        return obj;
+                    }
+                } catch (Throwable th) {
+                    log("SystemUiProxy field access failed: " + th);
                 }
             }
         }
@@ -1715,8 +1704,7 @@ public final class RecentsLock {
                         if (hookParam.args.length != 0 && Config.lockEnabled()) {
                             Set setSnapshot = RecentsLock.snapshot();
                             if (!setSnapshot.isEmpty() && (strLockedPkgOfTaskView = RecentsLock.lockedPkgOfTaskView(hookParam.args[0], setSnapshot)) != null) {
-                                hookParam.setResult(Boolean.valueOf(RecentsLock.DEBUG_TREE));
-                                RecentsLock.log("canRemoveTaskView -> false (" + strLockedPkgOfTaskView + ")");
+                                RecentsLock.log("canRemoveTaskView: locked, single-remove allowed (" + strLockedPkgOfTaskView + ")");
                             }
                         }
                     } catch (Throwable th) {
@@ -1880,104 +1868,67 @@ public final class RecentsLock {
     }
 
     private static int[] dismissUnlockedTaskViews(Set<String> set) {
-        int i;
-        int i2;
-        int iIntValue;
-        List<ActivityManager.RecentTaskInfo> listRecentTasks;
-        ArrayList arrayList;
-        int i3;
-        int i4 = 0;
+        int cards = 0;
+        int dismissed = 0;
+        int kept = 0;
         try {
             final Object objFindRecentsViewFromAnyLiveTask = findRecentsViewFromAnyLiveTask();
             if (objFindRecentsViewFromAnyLiveTask == null) {
                 log("dismissUnlockedTaskViews: no RecentsView");
                 return new int[]{0, 0};
             }
+            List<ActivityManager.RecentTaskInfo> listRecentTasks = recentTasks();
+            ArrayList arrayList = new ArrayList();
             try {
-                Object objInvokeByNameAndArity = invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "getTaskViewCount", new Object[0]);
-                if (!(objInvokeByNameAndArity instanceof Integer)) {
-                    iIntValue = 0;
-                } else {
-                    iIntValue = ((Integer) objInvokeByNameAndArity).intValue();
-                }
-                while (true) {
-                    boolean z = true;
-                    if (i3 >= iIntValue) {
-                        break;
-                    }
+                Object objCount = invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "getTaskViewCount", new Object[0]);
+                cards = (objCount instanceof Integer) ? ((Integer) objCount).intValue() : 0;
+                for (int idx = 0; idx < cards; idx++) {
                     try {
-                        Object objInvokeByNameAndArity2 = invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "getTaskViewAt", Integer.valueOf(i3));
-                        try {
-                            if (objInvokeByNameAndArity2 instanceof View) {
-                                int[] iArrTaskIdsOf = taskIdsOf(objInvokeByNameAndArity2);
-                                if (iArrTaskIdsOf != null) {
-                                    int length = iArrTaskIdsOf.length;
-                                    int i5 = 0;
-                                    while (true) {
-                                        if (i5 < length) {
-                                            int i6 = iArrTaskIdsOf[i5];
-                                            String strMatchTaskId = matchTaskId(listRecentTasks, i6);
-                                            if (strMatchTaskId == null || !set.contains(strMatchTaskId)) {
-                                                i5++;
-                                            } else {
-                                                log("keep locked card: " + strMatchTaskId + " taskId=" + i6);
-                                                break;
-                                            }
-                                        } else {
-                                            z = false;
-                                            break;
-                                        }
+                        Object objTaskView = invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "getTaskViewAt", Integer.valueOf(idx));
+                        if (objTaskView instanceof View) {
+                            int[] iArrTaskIdsOf = taskIdsOf(objTaskView);
+                            boolean locked = false;
+                            if (iArrTaskIdsOf != null) {
+                                for (int taskId : iArrTaskIdsOf) {
+                                    String strMatchTaskId = matchTaskId(listRecentTasks, taskId);
+                                    if (strMatchTaskId != null && set.contains(strMatchTaskId)) {
+                                        log("keep locked card: " + strMatchTaskId + " taskId=" + taskId);
+                                        locked = true;
+                                        break;
                                     }
-                                } else {
-                                    z = false;
-                                    break;
-                                }
-                                if (z) {
-                                    i++;
-                                } else {
-                                    arrayList.add(objInvokeByNameAndArity2);
                                 }
                             }
-                        } catch (Throwable th) {
-                            th = th;
+                            if (locked) {
+                                kept++;
+                            } else {
+                                arrayList.add(objTaskView);
+                            }
                         }
-                    } catch (Throwable th2) {
+                    } catch (Throwable th) {
+                        log("scan task view failed: " + th);
                     }
-                    i3++;
-                    th = th;
                 }
-            } catch (Throwable th3) {
-                log("getTaskViewCount: " + th3);
-                iIntValue = 0;
+            } catch (Throwable th) {
+                log("getTaskViewCount: " + th);
+                cards = 0;
             }
-            listRecentTasks = recentTasks();
-            arrayList = new ArrayList();
-            i3 = 0;
-            i = 0;
             Iterator it = arrayList.iterator();
-            i2 = 0;
             while (it.hasNext()) {
                 try {
-                    try {
-                        invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "dismissTaskView", it.next(), Boolean.TRUE, Boolean.TRUE);
-                        i2++;
-                    } catch (Throwable th4) {
-                        log("dismissTaskView failed: " + th4);
-                    }
-                } catch (Throwable th5) {
-                    th = th5;
-                    i4 = i2;
-                    log("dismissUnlockedTaskViews: " + th);
-                    i2 = i4;
+                    invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "dismissTaskView", it.next(), Boolean.TRUE, Boolean.TRUE);
+                    dismissed++;
+                } catch (Throwable th) {
+                    log("dismissTaskView failed: " + th);
                 }
             }
-            log("framework dismiss: cards=" + iIntValue + " dismissed=" + i2 + " kept=" + i);
+            log("framework dismiss: cards=" + cards + " dismissed=" + dismissed + " kept=" + kept);
             try {
+                final Object recentsView = objFindRecentsViewFromAnyLiveTask;
                 new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { // from class: io.github.huxc573.losenhance.RecentsLock.17
                     @Override // java.lang.Runnable
                     public void run() {
                         try {
-                            RecentsLock.log("framework dismiss after 800ms: cards=" + RecentsLock.invokeByNameAndArity(objFindRecentsViewFromAnyLiveTask, "getTaskViewCount", new Object[0]));
+                            RecentsLock.log("framework dismiss after 800ms: cards=" + RecentsLock.invokeByNameAndArity(recentsView, "getTaskViewCount", new Object[0]));
                         } catch (Throwable th6) {
                             RecentsLock.log("dismiss after count: " + th6);
                         }
@@ -1986,14 +1937,10 @@ public final class RecentsLock {
             } catch (Throwable th6) {
                 log("dismiss after schedule: " + th6);
             }
-            return new int[]{i2, i};
-        } catch (Throwable th7) {
-            th = th7;
-            i = 0;
+        } catch (Throwable th) {
+            log("dismissUnlockedTaskViews: " + th);
         }
-        log("dismissUnlockedTaskViews: " + th);
-        i2 = i4;
-        return new int[]{i2, i};
+        return new int[]{dismissed, kept};
     }
 
     private static boolean callNativeClearAll(View view) {
@@ -2165,6 +2112,7 @@ public final class RecentsLock {
             return hashSet;
         } catch (Throwable th) {
             log("locksFromMirror: " + th);
+            return hashSet;
         }
     }
 
@@ -2226,8 +2174,8 @@ public final class RecentsLock {
             if (fileLockFile.exists()) {
                 try {
                     BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(fileLockFile), "UTF-8"));
-                    while (true) {
-                        try {
+                    try {
+                        while (true) {
                             String line = bufferedReader.readLine();
                             if (line == null) {
                                 break;
@@ -2236,17 +2184,13 @@ public final class RecentsLock {
                             if (!strTrim.isEmpty() && !strTrim.startsWith("#")) {
                                 sLocks.add(strTrim);
                             }
-                        } catch (Throwable th) {
-                            try {
-                                bufferedReader.close();
-                            } catch (Throwable th2) {
-                                th.addSuppressed(th2);
-                            }
-                            throw th;
                         }
-                        log("load locks: " + th);
+                    } finally {
+                        try {
+                            bufferedReader.close();
+                        } catch (Throwable th2) {
+                        }
                     }
-                    bufferedReader.close();
                 } catch (Throwable th3) {
                     log("load locks: " + th3);
                 }
@@ -2766,16 +2710,12 @@ public final class RecentsLock {
     }
 
     private static void dumpTaskIdentity(Object obj) {
-        Object objectField;
         String strValueOf;
+        Object objectField = null;
         try {
-            try {
-                objectField = Xp.getObjectField(obj, "viewModel");
-            } catch (Throwable th) {
-                log("dumpTaskIdentity/vm: " + th);
-            }
-        } catch (Throwable th2) {
-            log("id: viewModel field err " + th2);
+            objectField = Xp.getObjectField(obj, "viewModel");
+        } catch (Throwable th) {
+            log("dumpTaskIdentity/vm: " + th);
             objectField = null;
         }
         if (objectField != null) {
@@ -3369,9 +3309,13 @@ public final class RecentsLock {
             }
             return null;
         }
-        Object objInvoke = obj.getClass().getMethod("getPackageName", new Class[0]).invoke(obj, new Object[0]);
-        if (objInvoke instanceof String) {
-            return (String) objInvoke;
+        try {
+            Object objInvoke = obj.getClass().getMethod("getPackageName", new Class[0]).invoke(obj, new Object[0]);
+            if (objInvoke instanceof String) {
+                return (String) objInvoke;
+            }
+        } catch (Throwable th) {
+            log("pkgOf reflect failed: " + th);
         }
         Object objectField = Xp.getObjectField(obj, "componentName");
         if (objectField instanceof ComponentName) {
@@ -3616,6 +3560,7 @@ public final class RecentsLock {
             return null;
         } catch (Throwable th2) {
             L.hot("quickstep path failed: " + th2);
+            return null;
         }
     }
 
@@ -4026,13 +3971,7 @@ public final class RecentsLock {
                         Context context = (Context) hookParam.thisObject;
                         IntentFilter intentFilter = new IntentFilter(LockActivity.ACTION_LOCK);
                         final ClassLoader classLoader2 = classLoader;
-                        BroadcastReceiver broadcastReceiver = new BroadcastReceiver(this) { // from class: io.github.huxc573.losenhance.RecentsLock.38.1
-                            final /* synthetic */ AnonymousClass38 this$0;
-
-                            {
-                                this.this$0 = this;
-                            }
-
+                        BroadcastReceiver broadcastReceiver = new BroadcastReceiver() { // from class: io.github.huxc573.losenhance.RecentsLock.38.1
                             @Override // android.content.BroadcastReceiver
                             public void onReceive(Context context2, Intent intent) {
                                 RecentsLock.lockScreenNative(context2, classLoader2);

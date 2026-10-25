@@ -71,6 +71,7 @@ final class SimSlots {
             return arrayList;
         } catch (Throwable th) {
             ALog.log("卡槽：活动订阅列表读不到 " + th);
+            return new ArrayList<>();
         }
     }
 
@@ -246,9 +247,8 @@ final class SimSlots {
                 }
                 return string;
             } catch (Throwable th3) {
-                th = th3;
                 try {
-                    ALog.log("卡槽：root 命令失败 " + th);
+                    ALog.log("卡槽：root 命令失败 " + th3);
                     return null;
                 } finally {
                     if (processExec != null) {
@@ -260,8 +260,8 @@ final class SimSlots {
                 }
             }
         } catch (Throwable th5) {
-            th = th5;
-            processExec = null;
+            ALog.log("卡槽：执行失败 " + th5);
+            return null;
         }
     }
 }

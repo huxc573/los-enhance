@@ -121,7 +121,10 @@ public final class FolderBg {
                     if (iFolderBgAlpha255 < 255) {
                         iIntValue &= 16777215;
                     }
-                    field.set(obj, Integer.valueOf(iIntValue));
+                    try {
+                        field.set(obj, Integer.valueOf(iIntValue));
+                    } catch (Throwable th) {
+                    }
                     z = true;
                 }
             } else if (obj2 instanceof Paint) {

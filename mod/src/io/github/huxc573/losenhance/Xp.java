@@ -157,14 +157,14 @@ public final class Xp {
     }
 
     public static Class<?> findClass(String str, ClassLoader classLoader) {
-        if (classLoader == null) {
-            try {
+        try {
+            if (classLoader == null) {
                 classLoader = Xp.class.getClassLoader();
-            } catch (Throwable th) {
-                throw new ClassNotFound("找不到类 " + str, th);
             }
+            return Class.forName(str, false, classLoader);
+        } catch (ClassNotFoundException e) {
+            throw new ClassNotFound("找不到类 " + str, e);
         }
-        return Class.forName(str, false, classLoader);
     }
 
     public static Class<?> findClassIfExists(String str, ClassLoader classLoader) {

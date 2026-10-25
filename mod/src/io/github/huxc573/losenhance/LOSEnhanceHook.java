@@ -144,10 +144,10 @@ public class LOSEnhanceHook extends XposedModule {
                 try {
                     if ("numFolderColumns".equals(name)) {
                         i = iCols;
+                    } else if ("numFolderRows".equals(name)) {
+                        i = iRows;
                     } else {
-                        if ("numFolderRows".equals(name)) {
-                            i = iRows;
-                        }
+                        continue;
                     }
                     field.setAccessible(true);
                     Object obj2 = field.get(obj);

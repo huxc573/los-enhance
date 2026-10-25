@@ -233,25 +233,18 @@ public class CloneAppsActivity extends Activity {
                     arrayList2.add(row);
                 }
                 Collections.sort(arrayList2, CloneAppsActivity.ORDER);
-                CloneAppsActivity.this.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.5.1
-                    final /* synthetic */ AnonymousClass5 this$1;
+                CloneAppsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.5.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
                         if (!CloneAppsActivity.this.isFinishing()) {
                             CloneAppsActivity.this.rows.clear();
                             CloneAppsActivity.this.rows.addAll(arrayList2);
-                            Iterator it = arrayList2.iterator();
-                            while (it.hasNext()) {
-                                boolean z = ((Row) it.next()).installed;
-                            }
                             int i = 0;
                             int i2 = 0;
-                            for (Row row2 : arrayList2) {
+                            for (Object o : arrayList2) {
+                                Row row2 = (Row) o;
                                 if (row2.installed) {
                                     if (row2.system) {
                                         i2++;
@@ -357,63 +350,47 @@ public class CloneAppsActivity extends Activity {
         linearLayout.addView(linearLayout2);
         CheckBox checkBox = new CheckBox(this);
         checkBox.setChecked(this.checked.contains(row.pkg));
-        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.6
-            final /* synthetic */ CloneAppsActivity this$0;
+        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.6
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public void onCheckedChanged(CompoundButton compoundButton, boolean z2) {
                 if (z2) {
-                    this.this$0.checked.add(row.pkg);
+                    CloneAppsActivity.this.checked.add(row.pkg);
                 } else {
-                    this.this$0.checked.remove(row.pkg);
+                    CloneAppsActivity.this.checked.remove(row.pkg);
                 }
-                this.this$0.updateSelInfo();
+                CloneAppsActivity.this.updateSelInfo();
             }
         });
         linearLayout.addView(checkBox, 0);
         if (row.system) {
             linearLayout.setBackgroundColor(SYSTEM_CARD);
         }
-        linearLayout.addView(smallButton("重命名", new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.7
-            final /* synthetic */ CloneAppsActivity this$0;
+        linearLayout.addView(smallButton("重命名", new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.7
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
-                this.this$0.showRenameDialog(row);
+                CloneAppsActivity.this.showRenameDialog(row);
             }
         }));
         if (!row.installed) {
-            linearLayout.addView(smallButton("安装", new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.8
-                final /* synthetic */ CloneAppsActivity this$0;
+            linearLayout.addView(smallButton("安装", new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.8
 
-                {
-                    this.this$0 = this;
-                }
 
                 @Override // java.lang.Runnable
                 public void run() {
-                    this.this$0.applyOne(row.pkg, true);
+                    CloneAppsActivity.this.applyOne(row.pkg, true);
                 }
             }));
         } else {
-            linearLayout.addView(dangerButton("卸载", new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.9
-                final /* synthetic */ CloneAppsActivity this$0;
+            linearLayout.addView(dangerButton("卸载", new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.9
 
-                {
-                    this.this$0 = this;
-                }
 
                 @Override // java.lang.Runnable
                 public void run() {
-                    this.this$0.applyOne(row.pkg, false);
+                    CloneAppsActivity.this.applyOne(row.pkg, false);
                 }
             }));
         }
@@ -433,18 +410,14 @@ public class CloneAppsActivity extends Activity {
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
         layoutParams.leftMargin = dp(4);
         button.setLayoutParams(layoutParams);
-        button.setOnClickListener(new View.OnClickListener(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.10
-            final /* synthetic */ CloneAppsActivity this$0;
+        button.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.10
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
-                this.this$0.filter = i;
-                this.this$0.rebuildFilterBar();
-                this.this$0.render();
+                CloneAppsActivity.this.filter = i;
+                CloneAppsActivity.this.rebuildFilterBar();
+                CloneAppsActivity.this.render();
             }
         });
         return button;
@@ -600,16 +573,12 @@ public class CloneAppsActivity extends Activity {
         if (str == null) {
             str = "用户 " + this.userId;
         }
-        title.setMessage(sbAppend.append(str).append("」卸载 ").append(arrayList.size()).append(" 个应用。\n\n只影响这个分身，主用户和另一个分身不受影响。注意：已装的第三方应用（如微信）数据也会一起删掉，请确认没有勾到它们。").toString()).setPositiveButton("卸载", new DialogInterface.OnClickListener(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.16
-            final /* synthetic */ CloneAppsActivity this$0;
+        title.setMessage(sbAppend.append(str).append("」卸载 ").append(arrayList.size()).append(" 个应用。\n\n只影响这个分身，主用户和另一个分身不受影响。注意：已装的第三方应用（如微信）数据也会一起删掉，请确认没有勾到它们。").toString()).setPositiveButton("卸载", new DialogInterface.OnClickListener() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.16
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.content.DialogInterface.OnClickListener
             public void onClick(DialogInterface dialogInterface, int i) {
-                this.this$0.runBulkUninstall(arrayList);
+                CloneAppsActivity.this.runBulkUninstall(arrayList);
             }
         }).setNegativeButton("取消", (DialogInterface.OnClickListener) null).create().show();
     }
@@ -617,37 +586,29 @@ public class CloneAppsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public void runBulkUninstall(final List<String> list) {
         this.subTitle.setText("正在批量卸载 " + list.size() + " 个…（需要 root）");
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.17
-            final /* synthetic */ CloneAppsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.17
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
                 Iterator it = list.iterator();
-                final int i = 0;
-                final int i2 = 0;
+                final int[] i = new int[1];
+                final int[] i2 = new int[1];
                 while (it.hasNext()) {
-                    if (Clones.uninstallApp(this.this$0.userId, (String) it.next()).ok()) {
-                        i++;
+                    if (Clones.uninstallApp(CloneAppsActivity.this.userId, (String) it.next()).ok()) {
+                        i[0]++;
                     } else {
-                        i2++;
+                        i2[0]++;
                     }
                 }
-                this.this$0.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.17.1
-                    final /* synthetic */ AnonymousClass17 this$1;
+                CloneAppsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.17.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
-                        this.this$1.this$0.checked.clear();
-                        Toast.makeText(this.this$1.this$0, "卸载完成：成功 " + i + "，失败 " + i2, 1).show();
-                        this.this$1.this$0.reload();
+                        CloneAppsActivity.this.checked.clear();
+                        Toast.makeText(CloneAppsActivity.this, "卸载完成：成功 " + i[0] + "，失败 " + i2[0], 1).show();
+                        CloneAppsActivity.this.reload();
                     }
                 });
             }
@@ -667,12 +628,8 @@ public class CloneAppsActivity extends Activity {
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
         layoutParams.leftMargin = dp(4);
         button.setLayoutParams(layoutParams);
-        button.setOnClickListener(new View.OnClickListener(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.18
-            final /* synthetic */ CloneAppsActivity this$0;
+        button.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.18
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {
@@ -714,25 +671,17 @@ public class CloneAppsActivity extends Activity {
         linearLayout.addView(editText);
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
-        linearLayout2.addView(smallButton("保存", new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.19
-            final /* synthetic */ CloneAppsActivity this$0;
+        linearLayout2.addView(smallButton("保存", new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.19
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
-                this.this$0.saveName(row.pkg, editText.getText() == null ? "" : editText.getText().toString().trim());
+                CloneAppsActivity.this.saveName(row.pkg, editText.getText() == null ? "" : editText.getText().toString().trim());
                 dialog.dismiss();
             }
         }));
-        linearLayout2.addView(smallButton("取消", new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.20
-            final /* synthetic */ CloneAppsActivity this$0;
+        linearLayout2.addView(smallButton("取消", new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.20
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
@@ -771,40 +720,31 @@ public class CloneAppsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public void applyOne(final String str, final boolean z) {
         this.subTitle.setText((z ? "正在安装 " : "正在卸载 ") + str + "…");
-        new Thread(new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.21
-            final /* synthetic */ CloneAppsActivity this$0;
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.21
 
-            {
-                this.this$0 = this;
-            }
 
             @Override // java.lang.Runnable
             public void run() {
-                final Clones.Out outInstallApp = z ? Clones.installApp(this.this$0.userId, str) : Clones.uninstallApp(this.this$0.userId, str);
-                CloneAppsActivity cloneAppsActivity = this.this$0;
+                final Clones.Out outInstallApp = z ? Clones.installApp(CloneAppsActivity.this.userId, str) : Clones.uninstallApp(CloneAppsActivity.this.userId, str);
                 final boolean z2 = z;
                 final String str2 = str;
-                cloneAppsActivity.runOnUiThread(new Runnable(this) { // from class: io.github.huxc573.losenhance.CloneAppsActivity.21.1
-                    final /* synthetic */ AnonymousClass21 this$1;
+                CloneAppsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.CloneAppsActivity.21.1
 
-                    {
-                        this.this$1 = this;
-                    }
 
                     @Override // java.lang.Runnable
                     public void run() {
                         String str3;
-                        if (this.this$1.this$0.isFinishing()) {
+                        if (CloneAppsActivity.this.isFinishing()) {
                             return;
                         }
-                        CloneAppsActivity cloneAppsActivity2 = this.this$1.this$0;
+                        CloneAppsActivity cloneAppsActivity2 = CloneAppsActivity.this;
                         if (outInstallApp.ok()) {
                             str3 = (z2 ? "已装进分身：" : "已从分身卸载：") + str2;
                         } else {
                             str3 = "失败：" + outInstallApp.brief();
                         }
                         Toast.makeText(cloneAppsActivity2, str3, 1).show();
-                        this.this$1.this$0.reload();
+                        CloneAppsActivity.this.reload();
                     }
                 });
             }

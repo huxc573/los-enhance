@@ -70,6 +70,7 @@ public final class BadgeColor {
             }
             return null;
         } catch (Throwable th2) {
+            return null;
         }
     }
 

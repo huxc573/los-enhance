@@ -143,7 +143,7 @@ public final class BgWhitelist {
     }
 
     private static String readLegacy() {
-        BufferedReader bufferedReader;
+        BufferedReader bufferedReader = null;
         File file = new File(LEGACY_REQ);
         try {
             if (!file.exists()) {
@@ -153,15 +153,16 @@ public final class BgWhitelist {
             StringBuilder sb = new StringBuilder();
             bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(file), "UTF-8"));
             while (true) {
+                String line;
                 try {
-                    String line = bufferedReader.readLine();
-                    if (line == null) {
-                        break;
-                    }
-                    sb.append(line).append('\n');
+                    line = bufferedReader.readLine();
                 } catch (Throwable th) {
-                    th = th;
+                    break;
                 }
+                if (line == null) {
+                    break;
+                }
+                sb.append(line).append('\n');
             }
             if (!sLegacyLogged) {
                 sLegacyLogged = true;
@@ -171,11 +172,7 @@ public final class BgWhitelist {
             close(bufferedReader);
             return string;
         } catch (Throwable th2) {
-            th = th2;
-            bufferedReader = null;
-        }
-        try {
-            log("read legacy: " + th);
+            log("read legacy: " + th2);
             return null;
         } finally {
             close(bufferedReader);

@@ -36,12 +36,7 @@ public final class CloneAppsLoader {
                                 return;
                             }
                             final Predicate predicate = (Predicate) obj;
-                            hookParam.args[0] = new Predicate<Object>(this) { // from class: io.github.huxc573.losenhance.CloneAppsLoader.1.1
-                                final /* synthetic */ AnonymousClass1 this$0;
-
-                                {
-                                    this.this$0 = this;
-                                }
+                            hookParam.args[0] = new Predicate<Object>() { // from class: io.github.huxc573.losenhance.CloneAppsLoader.1.1
 
                                 @Override // java.util.function.Predicate
                                 public boolean test(Object obj2) {

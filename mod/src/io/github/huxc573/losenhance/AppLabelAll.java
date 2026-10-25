@@ -84,7 +84,6 @@ public final class AppLabelAll {
                             }
                             boolean unused5 = AppLabelAll.sIn = false;
                             return;
-                            return;
                         }
                         boolean unused6 = AppLabelAll.sIn = false;
                     } catch (Throwable th) {
