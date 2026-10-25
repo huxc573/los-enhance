@@ -111,11 +111,25 @@ javac -encoding UTF-8 \
 
 [ -f "$CLASSES/io/github/huxc573/losenhance/LOSEnhanceHook.class" ] || { echo "javac failed" >&2; exit 1; }
 
+echo "==> bundle libxposed service/interface classes"
+# libxposed 的 service.jar / interface.jar 是运行时必需的（XposedProvider、IXposedService 等），
+# 只放 classpath 不会进 dex，会和 manifest 里的 provider 声明冲突导致 ClassNotFoundException。
+LIBX_OUT="$WORK/libx"
+rm -rf "$LIBX_OUT"; mkdir -p "$LIBX_OUT"
+for j in "$MOD"/libs/libxposed/service.jar "$MOD"/libs/libxposed/interface.jar; do
+    [ -f "$j" ] || { echo "missing $j" >&2; exit 1; }
+    (cd "$LIBX_OUT" && unzip -o -q "$j")
+done
+LIBX_N=$(find "$LIBX_OUT" -name '*.class' | wc -l)
+echo "    extracted: $LIBX_N classes"
+[ "$LIBX_N" -gt 0 ] || { echo "libxposed classes not extracted" >&2; exit 1; }
+
 echo "==> d8"
 java -cp "$D8_JAR" com.android.tools.r8.D8 \
      --release --min-api 30 --output "$DEX" \
      --lib "$PLATFORM" \
-     $(find "$CLASSES" -name '*.class')
+     $(find "$CLASSES" -name '*.class') \
+     $(find "$LIBX_OUT" -name '*.class')
 [ -f "$DEX/classes.dex" ] || { echo "d8 produced no classes.dex" >&2; exit 1; }
 
 echo "==> assemble"
