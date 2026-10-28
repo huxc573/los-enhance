@@ -53,6 +53,7 @@
 ├── baseline/                    ← 可回退原版 APK（0.7.2/vc61）
 ├── build/                       ← 构建输出（git 忽略，只留当次产物）
 ├── docs/项目索引.md             ← 488 行技术文档（可信）
+├── docs/应用分身-官方实现分析.md ← 官方分身逆向结论（必读，勿丢）
 └── refs/lsposed-backup/         ← LSPosed 配置备份（真实文件）
 ```
 
@@ -65,6 +66,7 @@
 | `baseline/*.apk` | 🟢 高 | 原版备份，未改动 |
 | `patches/*.py` | 🟢 高 | 原始文件，未改动 |
 | `docs/项目索引.md` | 🟢 高 | 原始文件转存 |
+| `docs/应用分身-官方实现分析.md` | 🟢 高 | 旧会话记录提取，分条标注可信度 |
 | `refs/lsposed-backup/` | 🟢 高 | 原始备份 |
 | `mod/META-INF/xposed/` | 🟢 高 | 从 APK 直接提取 |
 | `mod/libs/libxposed/` | 🟡 中 | 同款 jar，来自另一项目 |
