@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+LOS Enhance Windows 构建脚本（无 Gradle，仅 SDK 命令行工具）。
+等价于 build.sh，但适配本机 Windows 工具链路径，并规避 MSYS 路径/classpath 分隔符问题。
+
+用法：python build_win.py
+产出：build/los-enhance-v0.7.3-vc62.apk（已签名）
+"""
+import os
+import re
+import glob
+import shutil
+import zipfile
+import secrets
+import string
+import subprocess
+
+REPO = os.path.dirname(os.path.abspath(__file__))
+JAVA_BIN = r"D:\Dev\Java\Env\jdk-21.0.12.1+1\bin"
+AAPT2 = r"D:\Dev\Android\Sdk\build-tools\35.0.0\aapt2.exe"
+D8_JAR = r"D:\Dev\Android\Sdk\build-tools\35.0.0\lib\d8.jar"
+AS_JAR = r"D:\Dev\Android\Sdk\build-tools\35.0.0\lib\apksigner.jar"
+PLATFORM = r"D:\Dev\Android\Sdk\platforms\android-36\android.jar"
+
+JAVA = os.path.join(JAVA_BIN, "java.exe")
+JAVAC = os.path.join(JAVA_BIN, "javac.exe")
+KEYTOOL = os.path.join(JAVA_BIN, "keytool.exe")
+JAR = os.path.join(JAVA_BIN, "jar.exe")
+
+MOD = os.path.join(REPO, "mod")
+SRC = os.path.join(MOD, "src")
+OUT = os.path.join(REPO, "build")
+WORK = os.path.join(OUT, "work")
+RES = os.path.join(WORK, "res")
+GEN = os.path.join(WORK, "gen")
+CLASSES = os.path.join(WORK, "classes")
+DEX = os.path.join(WORK, "dex")
+SIGNING = os.path.join(REPO, "signing")
+KS = os.path.join(SIGNING, "los-enhance.ks")
+KS_PASS_FILE = os.path.join(SIGNING, "ks.pass")
+
+VC = "62"
+VN = "0.7.3"
+KS_ALIAS = "los-enhance"
+
+
+_SECRETS = set()
+
+
+def run(cmd, **kw):
+    shown = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
+    for s in _SECRETS:
+        if s:
+            shown = shown.replace(s, "***")
+    print("+", shown)
+    return subprocess.run(cmd, **kw)
+
+
+def ensure_keystore():
+    """生成新 keystore（原 keystore 已随 /sdcard 丢失，此为全新签名）。"""
+    os.makedirs(SIGNING, exist_ok=True)
+    if os.path.exists(KS):
+        if not os.path.exists(KS_PASS_FILE):
+            raise SystemExit("!! 存在 keystore 但缺少 ks.pass，请补上密码文件或删除 signing/ 重来")
+        pw = open(KS_PASS_FILE).read().strip()
+        _SECRETS.add(pw)
+        return pw
+    alphabet = string.ascii_letters + string.digits
+    pw = "".join(secrets.choice(alphabet) for _ in range(24))
+    dname = "CN=LOS Enhance, OU=Dev, O=los-enhance, L=Unknown, ST=Unknown, C=CN"
+    run([KEYTOOL, "-genkeypair", "-v",
+         "-keystore", KS, "-alias", KS_ALIAS,
+         "-keyalg", "RSA", "-keysize", "2048", "-validity", "10950",
+         "-storepass", pw, "-keypass", pw,
+         "-dname", dname], check=True)
+    with open(KS_PASS_FILE, "w") as f:
+        f.write(pw)
+    _SECRETS.add(pw)
+    print("==> 已生成新 keystore:", KS)
+    return pw
+
+
+def manifest_replace(content):
+    repl = [
+        ("@0x7f020000", "@mipmap/ic_launcher"),
+        ("@0x7f020001", "@mipmap/ic_launcher_round"),
+        ("@0x7f020002", "@mipmap/ic_settings"),
+        ("@0x7f030002", "@string/module_description"),
+        ("@0x01030010", "@android:style/Theme.Translucent.NoTitleBar"),
+        ("@0x01030055", "@android:style/Theme.Translucent.NoTitleBar"),
+    ]
+    for a, b in repl:
+        content = content.replace(a, b)
+    return content
+
+
+def main():
+    if not os.path.exists(PLATFORM):
+        raise SystemExit("missing android.jar: " + PLATFORM)
+    for p in (AAPT2, D8_JAR, AS_JAR):
+        if not os.path.exists(p):
+            raise SystemExit("missing: " + p)
+
+    pw = ensure_keystore()
+
+    shutil.rmtree(WORK, ignore_errors=True)
+    for d in (RES, GEN, CLASSES, DEX, os.path.join(WORK, "assets")):
+        os.makedirs(d, exist_ok=True)
+
+    # 1) aapt2 compile 资源
+    print("==> aapt2 compile")
+    flat_files = []
+    for f in glob.glob(os.path.join(SRC, "res", "**", "*"), recursive=True):
+        if not os.path.isfile(f):
+            continue
+        if f.endswith((".xml", ".png")):
+            run([AAPT2, "compile", "-o", RES, f], check=True)
+    flat_files = glob.glob(os.path.join(RES, "*.flat"))
+
+    # 2) aapt2 link
+    print("==> aapt2 link")
+    mf_src = os.path.join(MOD, "AndroidManifest.xml")
+    mf = open(mf_src, encoding="utf-8").read()
+    mf = manifest_replace(mf)
+    tmp_mf = os.path.join(WORK, "AndroidManifest.xml")
+    with open(tmp_mf, "w", encoding="utf-8") as f:
+        f.write(mf)
+
+    base_apk = os.path.join(WORK, "base.apk")
+    run([AAPT2, "link", "-o", base_apk,
+         "-I", PLATFORM, "--manifest", tmp_mf, "--java", GEN,
+         "--min-sdk-version", "30", "--target-sdk-version", "34"] + flat_files,
+        check=True)
+
+    # 3) 打包 META-INF/xposed 到 assets
+    print("==> META-INF/xposed")
+    xposed_dir = os.path.join(MOD, "META-INF", "xposed")
+    with zipfile.ZipFile(base_apk, "a") as z:
+        for name in os.listdir(xposed_dir):
+            z.write(os.path.join(xposed_dir, name),
+                    "assets/META-INF/xposed/" + name)
+
+    # 4) javac 编译
+    print("==> javac")
+    r_src = os.path.join(SRC, "io", "github", "huxc573", "losenhance", "R.java")
+    if not os.path.exists(r_src):
+        raise SystemExit("missing R.java: " + r_src)
+    cp_parts = [PLATFORM]
+    for j in glob.glob(os.path.join(MOD, "libs", "libxposed", "*.jar")):
+        cp_parts.append(j)
+    cp = ";".join(cp_parts)
+    sources = glob.glob(os.path.join(SRC, "io", "**", "*.java"), recursive=True)
+    run([JAVAC, "-encoding", "UTF-8", "-source", "17", "-target", "17",
+         "-nowarn", "-Xlint:-options",
+         "-classpath", cp, "-d", CLASSES] + sources, check=True)
+
+    hook_cls = os.path.join(CLASSES, "io", "github", "huxc573", "losenhance", "LOSEnhanceHook.class")
+    if not os.path.exists(hook_cls):
+        raise SystemExit("javac 未产出 LOSEnhanceHook.class")
+
+    # 5) 提取 libxposed service/interface 类
+    print("==> bundle libxposed")
+    libx_out = os.path.join(WORK, "libx")
+    shutil.rmtree(libx_out, ignore_errors=True)
+    os.makedirs(libx_out, exist_ok=True)
+    for j in (os.path.join(MOD, "libs", "libxposed", "service.jar"),
+              os.path.join(MOD, "libs", "libxposed", "interface.jar")):
+        with zipfile.ZipFile(j) as z:
+            z.extractall(libx_out)
+    libx_classes = glob.glob(os.path.join(libx_out, "**", "*.class"), recursive=True)
+    if not libx_classes:
+        raise SystemExit("libxposed 未提取到任何 class")
+
+    # 6) d8 → classes.dex（jar 化后传入，避免命令行过长）
+    print("==> d8")
+    classes_jar = os.path.join(WORK, "classes.jar")
+    libx_jar = os.path.join(WORK, "libx.jar")
+    with zipfile.ZipFile(classes_jar, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in glob.glob(os.path.join(CLASSES, "**", "*.class"), recursive=True):
+            z.write(f, os.path.relpath(f, CLASSES))
+    with zipfile.ZipFile(libx_jar, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in libx_classes:
+            z.write(f, os.path.relpath(f, libx_out))
+    run([JAVA, "-cp", D8_JAR, "com.android.tools.r8.D8",
+         "--release", "--min-api", "30", "--output", DEX,
+         "--lib", PLATFORM, classes_jar, libx_jar], check=True)
+    classes_dex = os.path.join(DEX, "classes.dex")
+    if not os.path.exists(classes_dex):
+        raise SystemExit("d8 未产出 classes.dex")
+
+    # 7) assemble
+    print("==> assemble")
+    unsigned = os.path.join(OUT, "los-enhance-v%s-vc%s-unsigned.apk" % (VN, VC))
+    shutil.copy(base_apk, unsigned)
+    with zipfile.ZipFile(unsigned, "a") as z:
+        z.write(classes_dex, "classes.dex")
+
+    # 8) sign
+    print("==> sign")
+    apk = os.path.join(OUT, "los-enhance-v%s-vc%s.apk" % (VN, VC))
+    run([JAVA, "-jar", AS_JAR, "sign",
+         "--ks", KS, "--ks-key-alias", KS_ALIAS,
+         "--ks-pass", "pass:" + pw, "--key-pass", "pass:" + pw,
+         "--v1-signing-enabled", "true", "--v2-signing-enabled", "true",
+         "--out", apk, unsigned], check=True)
+    run([JAVA, "-jar", AS_JAR, "verify", "--print-certs", apk], check=True)
+    os.remove(unsigned)
+
+    print("==> done:", apk)
+    print("    size:", os.path.getsize(apk))
+
+
+if __name__ == "__main__":
+    main()

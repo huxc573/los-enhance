@@ -109,11 +109,6 @@ public final class CloneTransaction {
                     result2.steps.add(new Step("安装官方必装组件", false, String.valueOf(th)));
                 }
                 try {
-                    result2.steps.add(new Step("精简非白名单系统应用", true, "卸掉 " + Clones.trim(iLastCreatedUserId) + " 个"));
-                } catch (Throwable th2) {
-                    result2.steps.add(new Step("精简非白名单系统应用", false, String.valueOf(th2)));
-                }
-                try {
                     Clones.Out outRun = Clones.run("am start-user " + iLastCreatedUserId);
                     boolean zOk = outRun.ok();
                     result2.steps.add(new Step("启动分身用户", zOk, zOk ? "" : outRun.brief()));

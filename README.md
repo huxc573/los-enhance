@@ -1,3 +1,14 @@
+# 🛑 装包前必看：v0.7.2 (vc61) 有恶性 bug，禁止安装
+
+vc61 的原始 APK 已从本仓库删除（`baseline/` 已移除）。任何来源的 v0.7.2 APK 含 `Clones.syncWhitelist()` 删包逻辑，
+建分身后会 `pm uninstall --user` 删掉 `com.android.providers.settings` 等命脉包，
+导致 **system_server 崩溃 → 进桌面无限重启，无法恢复**。
+
+**要装就装 vc62 / 0.7.3**（已修复，见 `build/los-enhance-v0.7.3-vc62.apk`）。
+不要 `pm install` 任何 vc61 / v0.7.2 包。
+
+---
+
 # ⚠️ 本版本不可信 —— 请勿作为可靠源码使用
 
 **本仓库是数据恢复产物，不是原始项目仓库。**
@@ -7,11 +18,12 @@
 | 事实 | 说明 |
 |---|---|
 | 源码来自反编译 | 38 个 `.java` 全部由 jadx 从已安装 APK（v0.7.2）反编译而来，**非原始源码** |
-| 未通过编译验证 | 这批反编译代码**从未尝试编译**，可用性未知 |
 | 结构为推断还原 | 目录结构参照历史文档与 APK 内容重建，**非原始布局** |
 | 文档为副本 | `docs/项目索引.md` 是历史记忆文件的转存 |
-| 构建链缺失 | 无 `build.sh`、无 `r8.jar`、无签名证书，**无法直接构建** |
 | 无历史 | 原项目从未推送过 GitHub，本仓库是全新初始化的，**没有原始提交记录** |
+
+> 注：本仓库源码已通过编译验证（vc62/0.7.3 成功构建出包），
+> Windows 构建脚本为 `build_win.py`（原 `build.sh` 是 Linux 路径，本机不适用）。
 
 ## 准确的说法
 
@@ -38,7 +50,7 @@
 # LOS Enhance 项目还原包
 
 **包名**：`io.github.huxc573.losenhance`
-**最后版本**：0.7.2 (versionCode 61)，装机 2026-10-14 17:47:37
+**当前版本**：0.7.3 (versionCode 62) —— 已修复 vc61 的删包 bug
 **项目性质**：LineageOS 桌面包（Launcher3 / Quickstep）增强模块，libxposed API 102
 
 ## 内容概览
@@ -50,20 +62,19 @@
 │   ├── libs/libxposed/          ← 依赖 jar（复用同款，可信）
 │   └── src/                     ← 38 个反编译 .java + 15 个资源 XML
 ├── patches/                     ← 34 个历史补丁脚本（真实文件）
-├── baseline/                    ← 可回退原版 APK（0.7.2/vc61）
 ├── build/                       ← 构建输出（git 忽略，只留当次产物）
+├── build_win.py                 ← Windows 构建脚本（替代 Linux build.sh）
 ├── docs/项目索引.md             ← 488 行技术文档（可信）
 ├── docs/应用分身-官方实现分析.md ← 官方分身逆向结论（必读，勿丢）
 └── refs/lsposed-backup/         ← LSPosed 配置备份（真实文件）
 ```
 
-> 历史构建产物已不入库。发布产物见 GitHub Releases；仅本地参照的原版包放 `baseline/`。
+> 历史构建产物已不入库。发布产物见 GitHub Releases。
 
 ## 目录内各部分的可信度
 
 | 路径 | 可信度 | 来源 |
 |---|---|---|
-| `baseline/*.apk` | 🟢 高 | 原版备份，未改动 |
 | `patches/*.py` | 🟢 高 | 原始文件，未改动 |
 | `docs/项目索引.md` | 🟢 高 | 原始文件转存 |
 | `docs/应用分身-官方实现分析.md` | 🟢 高 | 旧会话记录提取，分条标注可信度 |

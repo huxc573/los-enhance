@@ -415,7 +415,8 @@ public final class Clones {
     }
 
     public static int trim(int i) {
-        return syncWhitelist(i);
+        ALog.log("Clones.trim: 精简系统包已禁用（v0.7.2 曾误删 com.android.providers.settings 致 system_server 崩溃，现为安全空操作）");
+        return 0;
     }
 
     public static int ensureRequired(int i) {
@@ -433,26 +434,12 @@ public final class Clones {
     }
 
     public static int syncWhitelist(int i) {
-        int i2 = 0;
-        if (i <= 0) {
-            return 0;
-        }
-        ensureRequired(i);
-        HashSet hashSet = new HashSet();
-        for (String str : REQUIRED_CLONE) {
-            hashSet.add(str);
-        }
-        HashSet hashSet2 = new HashSet();
-        for (String str2 : BLACKLIST_CLONE) {
-            hashSet2.add(str2);
-        }
-        HashSet hashSet3 = new HashSet(thirdPartyPackages(i));
-        for (String str3 : systemPackages(i)) {
-            if (str3 != null && !hashSet3.contains(str3) && !hashSet.contains(str3) && !hashSet2.contains(str3) && !"io.github.huxc573.losenhance".equals(str3) && run("pm uninstall --user " + i + " " + str3).ok()) {
-                i2++;
-            }
-        }
-        return i2;
+        // 安全修复：不再对分身用户做任何「pm uninstall --user」批量删除。
+        // 原实现遍历系统包、把不在 REQUIRED_CLONE 白名单里的全删掉，
+        // 会把 com.android.providers.settings / com.android.phone 等命脉包删光，
+        // 直接导致 system_server 崩溃 → 进桌面无限重启（且无法恢复）。
+        ALog.log("Clones.syncWhitelist: 精简系统包删除已禁用（曾引发无限重启，现为安全空操作）");
+        return 0;
     }
 
     public static int disableLauncherIcon(int i) {
