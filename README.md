@@ -7,6 +7,7 @@ LineageOS 桌面包（Launcher3 / Quickstep）增强模块，基于 libxposed AP
 | 包名 | `io.github.huxc573.losenhance` |
 | 当前版本 | 0.7.5 (versionCode 64) |
 | 最低系统 | Android 11 (minSdk 30) |
+| 许可 | [MIT](LICENSE) |
 | 最新 release | `v0.7.3-vc62` |
 
 ## 功能
@@ -81,6 +82,7 @@ Linux 用 `build.sh`。`META-INF/xposed/*` 必须打包在 APK 根目录且不�
 ├── build_win.py            Windows 构建脚本
 ├── install_win.py          安装脚本（仅主空间）
 ├── CHANGELOG.md            变更记录
+├── LICENSE
 └── README.md
 ```
 
@@ -92,3 +94,7 @@ Linux 用 `build.sh`。`META-INF/xposed/*` 必须打包在 APK 根目录且不�
 | Android SDK build-tools 35.0.0 | aapt2 / d8 / apksigner |
 
 本仓库源码由 v0.7.2 APK 反编译重建，非原始工程源码；结构与变量名可能与原项目不同。
+
+## License
+
+[MIT](LICENSE)
