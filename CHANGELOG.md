@@ -1,8 +1,8 @@
 # Changelog
 
-格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
-`versionCode` 手工维护在 `mod/AndroidManifest.xml` 与 `build_win.py`，当前 0.7.5 对应 64。
-版本时间统一精确到分钟（`YYYY-MM-DD HH:MM`，取该版本 APK 的构建时间）；无构建产物可考据的旧版本只保留日期。
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。版本条目的时间精确到分钟（`YYYY-MM-DD HH:MM`，本地时区）。
+
+版本号真源是仓库根 `VERSION`，`versionCode` 按 `MAJOR*10000 + MINOR*100 + PATCH` 推导，不手写。规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 0.5.1 之前的历史未留存。
 
 ## [0.7.5] - 2026-12-10 20:34
@@ -24,11 +24,12 @@
 - `SettingsActivity` 的 `android:label` 由「LOS Enhance 设置」改为「LOS Enhance」。
 - 桌面空白处菜单注入的兜底图标由 108dp 视口的 `ic_lock_fg` 改为 24dp 视口的 `lock_closed`（菜单项按 24dp 渲染，108dp 前景缩放后偏小偏位）。
 - `build_win.py` 去掉本机绝对路径，改读 `ANDROID_SDK` / `JAVA_HOME` / `KEYDIR`。
+- 版本号管理改为 `VERSION` 单一真源，`versionCode` 按 `MAJOR*10000 + MINOR*100 + PATCH` 推导，不再手写、不再写进 `AndroidManifest.xml`；`build.sh` 同步。0.7.5 的 `versionCode` 因此由 64 变为 705，高于所有历史版本，可直接覆盖安装。
 
 ### 验证
 
 - 验证环境：Android 16 (sdk 36)，LineageOS 自带 Launcher3。
-- 装机（`pm install -r --user 0`）：`versionCode=64`、`versionName=0.7.5`，仅 `User 0` 为 `installed=true`，其余用户空间为 `false`。
+- 装机（`pm install -r --user 0`）：`versionName=0.7.5`，仅 `User 0` 为 `installed=true`，其余用户空间为 `false`。装机时 `versionCode` 为 64（手工码），改推导规则后重出的包为 705。
 - 设置页无「应用分身」页签与任何分身选项；标题行与 `⋮` 菜单在顶部，状态栏与内容同色，无重复标题。
 - 长按图标菜单与桌面空白处菜单均出现「一键锁屏」且图标正常；快捷方式记录 `iconRes=[mipmap/ic_lock]`。
 - 已删除的类在 logcat 中无 `NoClassDefFoundError` / `ClassNotFoundException`。

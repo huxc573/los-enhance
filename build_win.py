@@ -5,12 +5,17 @@ LOS Enhance Windows 构建脚本（无 Gradle，仅 SDK 命令行工具）。
 等价于 build.sh，但适配 Windows 工具链，并规避 MSYS 路径/classpath 分隔符问题。
 
 用法：python build_win.py
-产出：build/los-enhance-v<versionName>-vc<versionCode>.apk（已签名）
+产出：build/los-enhance-<版本>.apk（已签名）
+
+版本号真源是仓库根 VERSION，versionCode 按 MAJOR*10000 + MINOR*100 + PATCH 推导，
+不手写，也不出现在 AndroidManifest.xml 里。规则见 docs/VERSIONING.md。
+VER_NAME=0.7.6-dev.1 python build_win.py 可出预发布包。
 
 环境变量：
     ANDROID_SDK   SDK 根目录，默认依次取 ANDROID_SDK / ANDROID_HOME / ANDROID_SDK_ROOT
     JAVA_HOME     JDK 根目录（需含 bin/javac.exe），默认取 PATH 里的 javac
     KEYDIR        签名材料目录，默认仓库内 signing/
+    VER_NAME      覆盖 VERSION，用于出预发布包
 """
 import os
 import re
@@ -69,9 +74,51 @@ SIGNING = os.environ.get("KEYDIR") or os.path.join(REPO, "signing")
 KS = os.path.join(SIGNING, "los-enhance.ks")
 KS_PASS_FILE = os.path.join(SIGNING, "ks.pass")
 
-VC = "64"
-VN = "0.7.5"
 KS_ALIAS = "los-enhance"
+
+# ---- 版本号：VERSION 一处写死，versionCode 推导（见 docs/VERSIONING.md）----
+PRE_SUFFIXES = ("dev", "alpha", "beta", "rc")
+
+
+def resolve_version():
+    """读 VERSION（或 VER_NAME 覆盖），推导 versionCode。
+
+    versionCode = MAJOR*10000 + MINOR*100 + PATCH；预发布与同号正式版共用一个码，
+    靠 versionName 后缀区分。预发布额外附 +<短提交号>（有未提交改动带 -dirty）。
+    """
+    ver_name = (os.environ.get("VER_NAME")
+                or open(os.path.join(REPO, "VERSION"), encoding="utf-8").read()).strip()
+    base, _, pre = ver_name.partition("-")
+    parts = base.split(".")
+    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+        raise SystemExit("版本号格式不对: %s（应为 MAJOR.MINOR.PATCH[-dev.N]）" % ver_name)
+    major, minor, patch = (int(p) for p in parts)
+    if minor > 99 or patch > 99:
+        raise SystemExit("MINOR/PATCH 必须小于 100: %s" % ver_name)
+    ver_code = major * 10000 + minor * 100 + patch
+    if pre:
+        suffix, _, num = pre.partition(".")
+        if not num:
+            raise SystemExit("预发布要带序号: %s（如 %s-dev.1）" % (ver_name, base))
+        if suffix not in PRE_SUFFIXES:
+            raise SystemExit("不支持的预发布后缀: %s（只认 %s）"
+                             % (suffix, " / ".join(PRE_SUFFIXES)))
+        if not num.isdigit():
+            raise SystemExit("预发布序号必须是数字: %s" % pre)
+        sha = "nogit"
+        try:
+            sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
+                                 cwd=REPO, capture_output=True, text=True).stdout.strip() or "nogit"
+            if subprocess.run(["git", "diff", "--quiet"], cwd=REPO).returncode != 0:
+                sha += "-dirty"
+        except OSError:
+            pass
+        ver_name = "%s+%s" % (ver_name, sha)
+    return ver_name, ver_code
+
+
+VN, VC = resolve_version()
+print("版本 %s（versionCode %d）" % (VN, VC))
 
 
 _SECRETS = set()
@@ -159,6 +206,7 @@ def main():
     base_apk = os.path.join(WORK, "base.apk")
     run([AAPT2, "link", "-o", base_apk,
          "-I", PLATFORM, "--manifest", tmp_mf, "--java", GEN,
+         "--version-code", str(VC), "--version-name", VN,
          "--min-sdk-version", "30", "--target-sdk-version", "34"] + flat_files,
         check=True)
 
@@ -223,14 +271,14 @@ def main():
 
     # 7) assemble
     print("==> assemble")
-    unsigned = os.path.join(OUT, "los-enhance-v%s-vc%s-unsigned.apk" % (VN, VC))
+    unsigned = os.path.join(OUT, "los-enhance-%s-unsigned.apk" % VN)
     shutil.copy(base_apk, unsigned)
     with zipfile.ZipFile(unsigned, "a") as z:
         z.write(classes_dex, "classes.dex")
 
     # 8) sign
     print("==> sign")
-    apk = os.path.join(OUT, "los-enhance-v%s-vc%s.apk" % (VN, VC))
+    apk = os.path.join(OUT, "los-enhance-%s.apk" % VN)
     run([JAVA, "-jar", AS_JAR, "sign",
          "--ks", KS, "--ks-key-alias", KS_ALIAS,
          "--ks-pass", "pass:" + pw, "--key-pass", "pass:" + pw,

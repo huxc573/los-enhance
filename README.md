@@ -65,12 +65,16 @@ Windows：
 python build_win.py
 ```
 
-依赖 JDK 17+、Android SDK build-tools 35.0.0、platforms/android-36；产物输出到 `build/`（已 git 忽略）。
+依赖 JDK 17+、Android SDK build-tools 35.0.0、platforms/android-36；产物 `build/los-enhance-<版本>.apk`（已 git 忽略）。
 `build_win.py` 读三个环境变量：`ANDROID_SDK`（默认依次取 `ANDROID_SDK` / `ANDROID_HOME` / `ANDROID_SDK_ROOT`）、
 `JAVA_HOME`（默认取 PATH 里的 `javac`）、`KEYDIR`（签名材料目录，默认仓库内 `signing/`，内含 `los-enhance.ks` 与 `ks.pass`）。
 签名材料不入库（`signing/`、`*.ks`、`*.keystore` 已在 `.gitignore`）。
 
 Linux 用 `build.sh`，环境变量见脚本头部注释。
+
+版本号真源是仓库根 `VERSION`，`versionCode` 按 `MAJOR*10000 + MINOR*100 + PATCH` 推导，不手写。
+预发布包用 `VER_NAME=0.7.6-dev.1 python build_win.py`，与同号正式版共用 versionCode。
+规则、分支模型与发版流程见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 
 `META-INF/xposed/*` 必须打包在 APK 根目录且不压缩；写到 `assets/` 下会导致模块在 LSPosed 管理器里整个不显示。
 
@@ -102,6 +106,8 @@ mod/
   src/res/                        图标、字符串、shortcuts.xml
 build.sh                          Linux 构建脚本
 build_win.py                      Windows 构建脚本
+VERSION                            版本号真源
+docs/VERSIONING.md                 版本、分支与发版规则
 CHANGELOG.md                      变更记录
 LICENSE
 ```
