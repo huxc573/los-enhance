@@ -42,3 +42,9 @@
 - `VOICE_CALL` 能否同时采到双方声音取决于机型音频 HAL，本机（moto edge 20 pro / pstar）尚未在真实通话中验证。
 - 只在 `com.android.incallui` 进程装 hook；作用域必须包含 `com.android.dialer`，改作用域后要重启框架或设备。
 - 开关默认关。
+
+## 启用与验证
+
+- 作用域：`mod/META-INF/xposed/scope.list` 已含 `com.android.dialer`（`module.prop` 里 `staticScope=true`）。升级 APK 后需重启设备，LSPosed 才会重新读取作用域并重载新 dex。
+- 开关：设置页「通话 → 接通后自动录音」，默认关。改动后重启 `com.android.incallui`（`⋮` 菜单「保存并重启通话界面」，或重启设备）。
+- 验证：`adb logcat | grep LOSEnhance` 应出现 `hooking dialer, proc=com.android.incallui` 与 `call-record: hooked ...`；接通后出现 `已开始录音，号码尾号=xxxx`；文件出现在 `Music/Recordings/Call recordings`。
