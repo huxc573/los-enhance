@@ -29,7 +29,7 @@
 ### 验证
 
 - 验证环境：Android 16 (sdk 36)，LineageOS 自带 Launcher3。
-- 装机（`pm install -r --user 0`）：`versionName=0.7.5`，仅 `User 0` 为 `installed=true`，其余用户空间为 `false`。装机时 `versionCode` 为 64（手工码），改推导规则后重出的包为 705。
+- 装机（`pm install -r --user 0`）：`versionCode=705`、`versionName=0.7.5`，仅 `User 0` 为 `installed=true`，其余用户空间为 `false`。
 - 设置页无「应用分身」页签与任何分身选项；标题行与 `⋮` 菜单在顶部，状态栏与内容同色，无重复标题。
 - 长按图标菜单与桌面空白处菜单均出现「一键锁屏」且图标正常；快捷方式记录 `iconRes=[mipmap/ic_lock]`。
 - 已删除的类在 logcat 中无 `NoClassDefFoundError` / `ClassNotFoundException`。
