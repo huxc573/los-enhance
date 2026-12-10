@@ -23,11 +23,7 @@
 - 设置页主题改为 `Theme.DeviceDefault.NoActionBar`，`onCreate` 中用 `setStatusBarColor` / `setNavigationBarColor` 把状态栏与导航栏刷成内容底色 `#0F0F18`。
 - `SettingsActivity` 的 `android:label` 由「LOS Enhance 设置」改为「LOS Enhance」。
 - 桌面空白处菜单注入的兜底图标由 108dp 视口的 `ic_lock_fg` 改为 24dp 视口的 `lock_closed`（菜单项按 24dp 渲染，108dp 前景缩放后偏小偏位）。
-- `build_win.py` 去掉本机绝对路径，改读 `ANDROID_SDK` / `JAVA_HOME` / `KEYDIR`；`install_win.py` 去掉默认设备地址，改读 `ANDROID_SERIAL` 或命令行参数。
-
-### Added
-
-- `install_win.py`：`pm install -r --user 0` 只装主空间，安装后复核各用户空间状态。`adb install` 无 `--user` 参数，会装到所有用户空间。
+- `build_win.py` 去掉本机绝对路径，改读 `ANDROID_SDK` / `JAVA_HOME` / `KEYDIR`。
 
 ### 验证
 

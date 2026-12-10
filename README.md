@@ -44,19 +44,6 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 2. LSPosed 管理器启用模块，作用域勾选 **系统**、**桌面**、**系统界面**、**设置**
 3. 重启设备
 
-只装主空间（`adb install` 没有 `--user` 参数，会装到所有用户空间）：
-
-```bash
-python install_win.py                  # 装 build/ 下最新 vc 的 apk
-python install_win.py <apk> [serial]   # 指定 apk 与设备
-```
-
-验证：`adb shell dumpsys package io.github.huxc573.losenhance | grep installed=`，应只有 `User 0` 为 `true`。
-
-> **不要安装 0.7.2 (vc61)。** 该版本含 `Clones.syncWhitelist()` 删包逻辑，建分身后会 `pm uninstall --user`
-> 删掉 `com.android.providers.settings` 等命脉系统包，导致 system_server 崩溃、进桌面无限重启且无法恢复。
-> 该逻辑已在 0.7.3 移除，0.7.5 起分身功能整体删除。
-
 ## 使用
 
 - 打开「LOS Enhance」进入设置页，改完从右上角 `⋮` 菜单重启对应进程；`system` 侧的改动需要重启系统。
@@ -113,7 +100,6 @@ mod/
   src/res/                        图标、字符串、shortcuts.xml
 build.sh                          Linux 构建脚本
 build_win.py                      Windows 构建脚本
-install_win.py                    安装脚本（仅主空间）
 CHANGELOG.md                      变更记录
 LICENSE
 ```
