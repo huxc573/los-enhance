@@ -2,9 +2,10 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 `versionCode` 手工维护在 `mod/AndroidManifest.xml` 与 `build_win.py`，当前 0.7.5 对应 64。
+版本时间统一精确到分钟（`YYYY-MM-DD HH:MM`，取该版本 APK 的构建时间）；无构建产物可考据的旧版本只保留日期。
 0.5.1 之前的历史未留存。
 
-## [0.7.5] - 2026-11-06
+## [0.7.5] - 2026-11-06 11:56
 
 ### Changed
 
@@ -26,7 +27,7 @@
 - 装机 APK `sha256 = 82a9f522cd9a14d4df7b1de0437a42db9a9ca3bbf330bdf0ee0b35112e9dc153`。
 - 长按图标菜单与桌面空白处菜单均出现「一键锁屏」且图标正常；设置页无重复标题、状态栏与内容同色；模块仅安装在 user 0。
 
-## [0.7.4] - 2026-11-03
+## [0.7.4] - 2026-11-03 21:49
 
 ### Fixed
 
@@ -41,7 +42,7 @@
 
 - 全部媒体处理：`CloneMedia` / `CloneMediaStore` 类、相关 hook、设置项、配置键，以及作用域中的 `com.android.providers.media.module`。
 
-## [0.7.3] - 2026-11-03
+## [0.7.3] - 2026-11-03 15:44
 
 ### Fixed
 
