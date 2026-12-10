@@ -4,8 +4,6 @@
 `versionCode` 手工维护在 `mod/AndroidManifest.xml` 与 `build_win.py`，当前 0.7.5 对应 64。
 0.5.1 之前的历史未留存。
 
-## [Unreleased]
-
 ## [0.7.5] - 2026-11-06
 
 ### Changed
