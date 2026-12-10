@@ -1,7 +1,6 @@
 package io.github.huxc573.losenhance;
 
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -41,15 +40,9 @@ public class SettingsActivity extends Activity {
     private static final int REQ_IMPORT = 1002;
     private static final int TXT = -1512723;
     private static final int TXT_DIM = -6643546;
-    private static int sTab = 0;
     private TextView backupStatus;
     private CheckBox clearAllCheck;
     private CheckBox clearAllLongPressCheck;
-    private int cloneCount;
-    private EditText cloneIdInput;
-    private LinearLayout cloneListBox;
-    private EditText cloneNameInput;
-    private TextView cloneStatus;
     private EditText colsInput;
     private CheckBox drawerLockCheck;
     private EditText folderAlphaInput;
@@ -68,9 +61,7 @@ public class SettingsActivity extends Activity {
     private CheckBox threeFingerSwallowCheck;
     private final List<CheckBox> fiveGChecks = new ArrayList();
     private final List<Integer> fiveGSlots = new ArrayList();
-    private List<Clones.Profile> lastClones = new ArrayList();
     private boolean interacted = false;
-    private boolean resumedOnce = false;
 
     @Override // android.app.Activity
     protected void onCreate(Bundle bundle) {
@@ -86,7 +77,6 @@ public class SettingsActivity extends Activity {
         applyLockEntries(this.prefs.getBoolean(Config.KEY_LOCK_ENTRY_DRAWER, z), this.prefs.getBoolean(Config.KEY_LOCK_ENTRY_SHORTCUT, z));
         setContentView(buildUi());
         ALog.log("SettingsActivity.onCreate 框架已连接=" + AppPrefs.connected());
-        cloneRefresh();
         checkLocks();
         if (!zConnected) {
             this.status.setText(((Object) this.status.getText()) + "\n未连接 Xposed 服务：设置只存在本机。");
@@ -101,16 +91,6 @@ public class SettingsActivity extends Activity {
                     }
                 }
             }, 1500L);
-        }
-    }
-
-    @Override // android.app.Activity
-    protected void onResume() {
-        super.onResume();
-        if (this.resumedOnce && this.status != null) {
-            cloneRefresh();
-        } else {
-            this.resumedOnce = true;
         }
     }
 
@@ -365,13 +345,13 @@ public class SettingsActivity extends Activity {
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(0);
         linearLayout3.setPadding(0, dp(10), 0, 0);
-        linearLayout3.addView(cloneButton("导出配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.4
+        linearLayout3.addView(actionButton("导出配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.4
             @Override // java.lang.Runnable
             public void run() {
                 SettingsActivity.this.doExport();
             }
         }));
-        linearLayout3.addView(cloneButton("导入配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.5
+        linearLayout3.addView(actionButton("导入配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.5
             @Override // java.lang.Runnable
             public void run() {
                 SettingsActivity.this.doImport();
@@ -387,13 +367,13 @@ public class SettingsActivity extends Activity {
         LinearLayout linearLayout4 = new LinearLayout(this);
         linearLayout4.setOrientation(0);
         linearLayout4.setPadding(0, dp(12), 0, 0);
-        linearLayout4.addView(cloneButton("检查锁定名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.6
+        linearLayout4.addView(actionButton("检查锁定名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.6
             @Override // java.lang.Runnable
             public void run() {
                 SettingsActivity.this.checkLocks();
             }
         }));
-        linearLayout4.addView(cloneButton("从镜像恢复", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.7
+        linearLayout4.addView(actionButton("从镜像恢复", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.7
             @Override // java.lang.Runnable
             public void run() {
                 SettingsActivity.this.restoreLocks();
@@ -407,118 +387,6 @@ public class SettingsActivity extends Activity {
         this.lockStatus.setPadding(0, dp(6), 0, 0);
         linearLayoutCard8.addView(this.lockStatus);
         linearLayout.addView(linearLayoutCard8);
-        final LinearLayout linearLayout5 = new LinearLayout(this);
-        linearLayout5.setOrientation(1);
-        // 前 2 个是标题行与副标题，固定在 tab 之上；其余内容全部归入「桌面与任务」页
-        while (linearLayout.getChildCount() > 2) {
-            View childAt = linearLayout.getChildAt(2);
-            linearLayout.removeViewAt(2);
-            linearLayout5.addView(childAt);
-        }
-        final LinearLayout linearLayout6 = new LinearLayout(this);
-        linearLayout6.setOrientation(1);
-        final TextView textViewTabButton = tabButton("桌面与任务");
-        final TextView textViewTabButton2 = tabButton("应用分身");
-        LinearLayout linearLayout7 = new LinearLayout(this);
-        linearLayout7.setOrientation(0);
-        linearLayout7.setPadding(0, 0, 0, dp(4));
-        linearLayout7.addView(textViewTabButton);
-        linearLayout7.addView(textViewTabButton2);
-        textViewTabButton.setTextColor(ACCENT);
-        textViewTabButton.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.8
-
-
-            @Override // android.view.View.OnClickListener
-            public void onClick(View view) {
-                int unused = SettingsActivity.sTab = 0;
-                linearLayout5.setVisibility(0);
-                linearLayout6.setVisibility(8);
-                textViewTabButton.setTextColor(SettingsActivity.ACCENT);
-                textViewTabButton2.setTextColor(SettingsActivity.TXT_DIM);
-            }
-        });
-        textViewTabButton2.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.9
-
-
-            @Override // android.view.View.OnClickListener
-            public void onClick(View view) {
-                int unused = SettingsActivity.sTab = 1;
-                linearLayout5.setVisibility(8);
-                linearLayout6.setVisibility(0);
-                textViewTabButton.setTextColor(SettingsActivity.TXT_DIM);
-                textViewTabButton2.setTextColor(SettingsActivity.ACCENT);
-                SettingsActivity.this.cloneRefresh();
-            }
-        });
-        linearLayout.addView(linearLayout7);
-        linearLayout.addView(linearLayout5);
-        linearLayout.addView(linearLayout6);
-        if (sTab == 1) {
-            linearLayout5.setVisibility(8);
-            linearLayout6.setVisibility(0);
-            textViewTabButton.setTextColor(TXT_DIM);
-            textViewTabButton2.setTextColor(ACCENT);
-        } else {
-            linearLayout6.setVisibility(8);
-        }
-        linearLayout6.addView(section("应用分身"));
-        LinearLayout linearLayoutCard9 = card();
-        TextView textView17 = new TextView(this);
-        textView17.setText("以下操作需要 root（su）：读名单、新建/删除分身、给分身装或卸应用");
-        textView17.setTextColor(-18324);
-        textView17.setTextSize(12.0f);
-        textView17.setPadding(0, 0, 0, dp(6));
-        linearLayoutCard9.addView(textView17);
-        TextView textView18 = new TextView(this);
-        this.cloneStatus = textView18;
-        textView18.setTextColor(TXT_DIM);
-        this.cloneStatus.setTextSize(12.0f);
-        this.cloneStatus.setText("正在读取分身状态…（需要 root）");
-        linearLayoutCard9.addView(this.cloneStatus);
-        LinearLayout linearLayout8 = new LinearLayout(this);
-        linearLayout8.setOrientation(0);
-        linearLayout8.setGravity(16);
-        EditText editText = new EditText(this);
-        this.cloneNameInput = editText;
-        editText.setHint("分身名字（留空自动取名）");
-        this.cloneNameInput.setTextColor(TXT);
-        this.cloneNameInput.setHintTextColor(TXT_DIM);
-        this.cloneNameInput.setSingleLine(true);
-        this.cloneNameInput.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayout8.addView(this.cloneNameInput);
-        linearLayout8.addView(cloneButton("新建分身", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.10
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.cloneCreate();
-            }
-        }));
-        linearLayoutCard9.addView(linearLayout8);
-        EditText editText2 = new EditText(this);
-        this.cloneIdInput = editText2;
-        editText2.setHint("目标 ID（可选，如 900；留空自动分配）");
-        this.cloneIdInput.setTextColor(TXT);
-        this.cloneIdInput.setHintTextColor(TXT_DIM);
-        this.cloneIdInput.setSingleLine(true);
-        this.cloneIdInput.setInputType(2);
-        this.cloneIdInput.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-        linearLayoutCard9.addView(this.cloneIdInput);
-        LinearLayout linearLayout9 = new LinearLayout(this);
-        this.cloneListBox = linearLayout9;
-        linearLayout9.setOrientation(1);
-        linearLayoutCard9.addView(this.cloneListBox);
-        linearLayoutCard9.addView(cloneButton("刷新分身列表", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.11
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.cloneRefresh();
-            }
-        }));
-        TextView textView20 = new TextView(this);
-        textView20.setText("分身是系统的 clone profile，数量上限由系统规则决定（状态行里的数字是现读的）。删除会连同该分身的数据一起删掉，无法恢复。名字只是它在你系统用户列表里的显示名（普通应用读不到别人的用户信息，也不会靠名字判断分身）；留空则用「用户N」。");
-        textView20.setTextColor(TXT_DIM);
-        textView20.setTextSize(12.0f);
-        textView20.setPadding(0, dp(6), 0, 0);
-        linearLayoutCard9.addView(textView20);
-        linearLayout6.addView(linearLayoutCard9);
         Ui.tintControls(scrollView);
         scrollView.setOnTouchListener(new View.OnTouchListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.13
             @Override // android.view.View.OnTouchListener
@@ -744,354 +612,6 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private TextView tabButton(String str) {
-        TextView textView = new TextView(this);
-        textView.setText(str);
-        textView.setTextSize(15.0f);
-        textView.setPadding(dp(10), dp(8), dp(18), dp(8));
-        textView.setTextColor(TXT_DIM);
-        return textView;
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cloneRefresh() {
-        TextView textView = this.cloneStatus;
-        if (textView != null) {
-            textView.setText("正在读取分身状态…");
-        }
-        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.17
-            @Override // java.lang.Runnable
-            public void run() {
-                ArrayList arrayList = new ArrayList();
-                String strCloningEnabled = Clones.cloningEnabled();
-                int iMaxPerParent = Clones.maxPerParent();
-                final List<Clones.Profile> list = Clones.list(arrayList);
-                int iCleanSelfFromClones = Clones.cleanSelfFromClones(list);
-                StringBuilder sb = new StringBuilder();
-                sb.append("框架分身开关：").append(strCloningEnabled).append("\u3000上限 ").append(iMaxPerParent < 0 ? "?" : String.valueOf(iMaxPerParent)).append(" 个/父用户\u3000已建 ").append(list.size()).append(" 个");
-                if (iMaxPerParent > 0) {
-                    sb.append("，还能建 ").append(Math.max(0, iMaxPerParent - list.size())).append(" 个");
-                }
-                if (iCleanSelfFromClones > 0) {
-                    sb.append("\u3000（已清理 ").append(iCleanSelfFromClones).append(" 个分身里的本模块）");
-                }
-                if (!arrayList.isEmpty()) {
-                    sb.append("\n").append((String) arrayList.get(0));
-                }
-                final String string = sb.toString();
-                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.17.1
-
-
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        if (!SettingsActivity.this.isFinishing()) {
-                            SettingsActivity.this.cloneStatus.setText(string);
-                            SharedPreferences.Editor editorEdit = AppPrefs.get(SettingsActivity.this).edit();
-                            for (Clones.Profile profile : list) {
-                                editorEdit.putString(Config.CLONENAME_PREFIX + profile.id, profile.label());
-                            }
-                            editorEdit.commit();
-                            SettingsActivity.this.buildCloneRows(list);
-                        }
-                    }
-                });
-            }
-        }, "clone-refresh").start();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void buildCloneRows(List<Clones.Profile> list) {
-        LinearLayout linearLayout = this.cloneListBox;
-        if (linearLayout == null) {
-            return;
-        }
-        linearLayout.removeAllViews();
-        this.cloneCount = list.size();
-        this.lastClones = list;
-        if (list.isEmpty()) {
-            this.cloneListBox.addView(cloneText("还没有分身。填个名字点「新建分身」。", TXT_DIM, 13));
-            return;
-        }
-        for (final Clones.Profile profile : list) {
-            LinearLayout linearLayout2 = new LinearLayout(this);
-            linearLayout2.setOrientation(1);
-            linearLayout2.setPadding(0, dp(16), 0, dp(12));
-            linearLayout2.addView(cloneText("用户 " + profile.id + " · " + profile.label() + "（父用户 " + (profile.parentId < 0 ? "?" : String.valueOf(profile.parentId)) + "）", TXT, 15));
-            TextView textViewCloneText = cloneText("已装第三方应用 " + profile.installedCount + " 个" + (profile.running ? "\u3000状态：运行中" : ""), TXT_DIM, 12);
-            textViewCloneText.setPadding(0, dp(4), 0, 0);
-            linearLayout2.addView(textViewCloneText);
-            LinearLayout linearLayout3 = new LinearLayout(this);
-            linearLayout3.setOrientation(0);
-            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-2, -2);
-            layoutParams.topMargin = dp(10);
-            linearLayout3.setLayoutParams(layoutParams);
-            linearLayout3.addView(cloneButton("管理应用", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.18
-
-
-                @Override // java.lang.Runnable
-                public void run() {
-                    SettingsActivity.this.cloneManageApps(profile);
-                }
-            }));
-            linearLayout3.addView(cloneButton("统一后缀", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.19
-
-
-                @Override // java.lang.Runnable
-                public void run() {
-                    SettingsActivity.this.cloneRename(profile);
-                }
-            }));
-            linearLayout3.addView(cloneDangerButton("删除", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.20
-
-
-                @Override // java.lang.Runnable
-                public void run() {
-                    SettingsActivity.this.cloneConfirmRemove(profile);
-                }
-            }));
-            linearLayout2.addView(linearLayout3);
-            this.cloneListBox.addView(linearLayout2);
-            if (profile != list.get(list.size() - 1)) {
-                View view = new View(this);
-                LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, dp(1));
-                layoutParams2.topMargin = dp(12);
-                view.setLayoutParams(layoutParams2);
-                view.setBackgroundColor(-14012102);
-                this.cloneListBox.addView(view);
-            }
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cloneCreate() {
-        final int iNextFreeCloneIdRaw;
-        String str;
-        EditText editText = this.cloneNameInput;
-        String strSanitizeName = Clones.sanitizeName((editText == null || editText.getText() == null) ? "" : this.cloneNameInput.getText().toString());
-        if (strSanitizeName.length() == 0) {
-            strSanitizeName = Clones.nextDefaultName(this.lastClones);
-        }
-        EditText editText2 = this.cloneIdInput;
-        if (editText2 != null && editText2.getText() != null && this.cloneIdInput.getText().toString().trim().length() > 0) {
-            try {
-                iNextFreeCloneIdRaw = Integer.parseInt(this.cloneIdInput.getText().toString().trim());
-                if (iNextFreeCloneIdRaw < 10 || iNextFreeCloneIdRaw > 999) {
-                    Toast.makeText(this, "目标 ID 需要在 10..999 之间", 1).show();
-                    return;
-                }
-            } catch (Throwable th) {
-                Toast.makeText(this, "目标 ID 不是数字", 1).show();
-                return;
-            }
-        } else {
-            iNextFreeCloneIdRaw = -1;
-        }
-        int tmpCloneId = iNextFreeCloneIdRaw;
-        if (tmpCloneId < 0) {
-            tmpCloneId = Clones.nextFreeCloneId(this.lastClones);
-            if (tmpCloneId < 0) {
-                Toast.makeText(this, "900..999 都用完了，请手动指定 ID", 1).show();
-                return;
-            }
-        }
-        final int iNextFreeCloneId = tmpCloneId;
-        TextView textView = this.cloneStatus;
-        if (iNextFreeCloneId > 0) {
-            str = "正在新建分身「" + strSanitizeName + "」，目标 ID " + iNextFreeCloneId + "…";
-        } else {
-            str = "正在新建分身「" + strSanitizeName + "」…";
-        }
-        textView.setText(str);
-        final String strSanitizeNameFinal = strSanitizeName;
-        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.21
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                int i = iNextFreeCloneId;
-                if (i > 0) {
-                    Clones.Out outWriteTargetIdRequest = Clones.writeTargetIdRequest(i);
-                    if (!outWriteTargetIdRequest.ok()) {
-                        final String strBrief = outWriteTargetIdRequest.brief();
-                        SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.21.1
-
-
-                            @Override // java.lang.Runnable
-                            public void run() {
-                                Toast.makeText(SettingsActivity.this, "写目标 ID 请求失败：" + strBrief, 1).show();
-                            }
-                        });
-                        return;
-                    }
-                    try {
-                        Thread.sleep(200L);
-                    } catch (InterruptedException e) {
-                    }
-                }
-                final CloneTransaction.Result resultCreateProfile = CloneTransaction.createProfile(strSanitizeNameFinal);
-                if (iNextFreeCloneId > 0) {
-                    Clones.clearTargetIdRequest();
-                }
-                final boolean zOk = resultCreateProfile.ok();
-                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.21.2
-
-
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        if (SettingsActivity.this.isFinishing()) {
-                            return;
-                        }
-                        Toast.makeText(SettingsActivity.this, resultCreateProfile.brief(), 1).show();
-                        if (zOk) {
-                            if (SettingsActivity.this.cloneNameInput != null) {
-                                SettingsActivity.this.cloneNameInput.setText("");
-                            }
-                            if (SettingsActivity.this.cloneIdInput != null) {
-                                SettingsActivity.this.cloneIdInput.setText("");
-                            }
-                        }
-                        SettingsActivity.this.cloneRefresh();
-                    }
-                });
-            }
-        }, "clone-create").start();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cloneManageApps(Clones.Profile profile) {
-        Intent intent = new Intent(this, (Class<?>) CloneAppsActivity.class);
-        intent.putExtra(CloneAppsActivity.EXTRA_USER_ID, profile.id);
-        intent.putExtra(CloneAppsActivity.EXTRA_USER_NAME, profile.label());
-        startActivity(intent);
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cloneRename(final Clones.Profile profile) {
-        final Dialog dialog = new Dialog(this);
-        LinearLayout linearLayout = new LinearLayout(this);
-        linearLayout.setOrientation(1);
-        linearLayout.setBackgroundColor(CARD);
-        int iDp = dp(16);
-        linearLayout.setPadding(iDp, iDp, iDp, iDp);
-        TextView textView = new TextView(this);
-        textView.setText("统一后缀：改这个分身的名字 —— 系统里显示的名字，同时作为它**所有应用图标的后缀**（例：微信·工作）。");
-        textView.setTextColor(TXT);
-        textView.setTextSize(15.0f);
-        linearLayout.addView(textView);
-        final EditText editText = new EditText(this);
-        editText.setText(profile.label());
-        Ui.styleInput(editText);
-        editText.setSingleLine(true);
-        linearLayout.addView(editText);
-        LinearLayout linearLayout2 = new LinearLayout(this);
-        linearLayout2.setOrientation(0);
-        linearLayout2.addView(cloneButton("保存", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.22
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                String string = editText.getText() == null ? "" : editText.getText().toString();
-                dialog.dismiss();
-                SettingsActivity.this.doCloneRename(profile, string);
-            }
-        }));
-        linearLayout2.addView(cloneButton("取消", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.23
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                dialog.dismiss();
-            }
-        }));
-        linearLayout.addView(linearLayout2);
-        dialog.setContentView(linearLayout);
-        Ui.makeDialogDark(dialog, linearLayout);
-        dialog.show();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void doCloneRename(final Clones.Profile profile, final String str) {
-        this.cloneStatus.setText("正在改名…");
-        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.24
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                final Clones.Out outRequestRename = Clones.requestRename(profile.id, str);
-                try {
-                    Thread.sleep(2500L);
-                } catch (InterruptedException e) {
-                }
-                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.24.1
-
-
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        if (SettingsActivity.this.isFinishing()) {
-                            return;
-                        }
-                        Toast.makeText(SettingsActivity.this, outRequestRename.ok() ? "改名请求已发出" : "改名失败：" + outRequestRename.brief(), 1).show();
-                        SettingsActivity.this.cloneRefresh();
-                    }
-                });
-            }
-        }, "clone-rename").start();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cloneConfirmRemove(final Clones.Profile profile) {
-        confirmDialog("删除分身", "确定删除用户 " + profile.id + "（" + profile.label() + "）？\n该分身里安装的应用和数据都会一起删除，无法恢复。", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.25
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.cloneRemove(profile);
-            }
-        });
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void cloneRemove(final Clones.Profile profile) {
-        this.cloneStatus.setText("正在删除分身 " + profile.id + "…");
-        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.26
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                final Clones.Out outRemove = Clones.remove(profile.id);
-                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.26.1
-
-
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        StringBuilder sb;
-                        String str;
-                        if (SettingsActivity.this.isFinishing()) {
-                            return;
-                        }
-                        if (outRemove.ok()) {
-                            sb = new StringBuilder();
-                            str = "已删除：";
-                        } else {
-                            sb = new StringBuilder();
-                            str = "删除失败：";
-                        }
-                        Toast.makeText(SettingsActivity.this, sb.append(str).append(outRemove.brief()).toString(), 1).show();
-                        SettingsActivity.this.cloneRefresh();
-                    }
-                });
-            }
-        }, "clone-remove").start();
-    }
-
-    private TextView cloneText(String str, int i, int i2) {
-        TextView textView = new TextView(this);
-        textView.setText(str);
-        textView.setTextColor(i);
-        textView.setTextSize(i2);
-        return textView;
-    }
-
     /* JADX INFO: Access modifiers changed from: private */
     public void doExport() {
         try {
@@ -1295,7 +815,7 @@ public class SettingsActivity extends Activity {
         }, "locks-restore").start();
     }
 
-    private Button cloneButton(final String str, final Runnable runnable) {
+    private Button actionButton(final String str, final Runnable runnable) {
         Button button = new Button(this);
         button.setText(str);
         button.setTextColor(-16777216);
@@ -1320,52 +840,4 @@ public class SettingsActivity extends Activity {
         return button;
     }
 
-    private Button cloneDangerButton(String str, Runnable runnable) {
-        Button buttonCloneButton = cloneButton(str, runnable);
-        Ui.paint(buttonCloneButton, -38037);
-        return buttonCloneButton;
-    }
-
-    private void confirmDialog(String str, String str2, final Runnable runnable) {
-        final Dialog dialog = new Dialog(this);
-        LinearLayout linearLayout = new LinearLayout(this);
-        linearLayout.setOrientation(1);
-        linearLayout.setBackgroundColor(CARD);
-        int iDp = dp(16);
-        linearLayout.setPadding(iDp, iDp, iDp, iDp);
-        TextView textView = new TextView(this);
-        textView.setText(str);
-        textView.setTextColor(TXT);
-        textView.setTextSize(16.0f);
-        linearLayout.addView(textView);
-        TextView textView2 = new TextView(this);
-        textView2.setText(str2);
-        textView2.setTextColor(TXT_DIM);
-        textView2.setTextSize(13.0f);
-        textView2.setPadding(0, dp(8), 0, dp(12));
-        linearLayout.addView(textView2);
-        LinearLayout linearLayout2 = new LinearLayout(this);
-        linearLayout2.setOrientation(0);
-        linearLayout2.addView(cloneDangerButton("确定", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.32
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                dialog.dismiss();
-                runnable.run();
-            }
-        }));
-        linearLayout2.addView(cloneButton("取消", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.33
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                dialog.dismiss();
-            }
-        }));
-        linearLayout.addView(linearLayout2);
-        dialog.setContentView(linearLayout);
-        Ui.makeDialogDark(dialog, linearLayout);
-        dialog.show();
-    }
 }

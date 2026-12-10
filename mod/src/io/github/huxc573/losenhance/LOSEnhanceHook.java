@@ -34,11 +34,6 @@ public class LOSEnhanceHook extends XposedModule {
         } catch (Throwable th3) {
             L.log("LOSEnhance(sys): bg whitelist start fail " + th3);
         }
-        try {
-            CloneIdHook.install(systemServerStartingParam.getClassLoader());
-        } catch (Throwable th4) {
-            L.log("LOSEnhance(sys): clone id hook fail " + th4);
-        }
     }
 
     public void onPackageReady(XposedModuleInterface.PackageReadyParam packageReadyParam) {
@@ -55,13 +50,7 @@ public class LOSEnhanceHook extends XposedModule {
             } catch (Throwable th2) {
                 L.log("LOSEnhance(sui): 5g install fail " + th2);
             }
-            try {
-                RecentsAppLabel.install(classLoader);
-                return;
-            } catch (Throwable th3) {
-                L.log("LOSEnhance(sui): recents label fail " + th3);
-                return;
-            }
+            return;
         }
         if (SETTINGS_PKG.equals(packageName)) {
             ClassLoader classLoader3 = packageReadyParam.getClassLoader();
@@ -75,13 +64,7 @@ public class LOSEnhanceHook extends XposedModule {
             } catch (Throwable th7) {
                 L.log("LOSEnhance(settings): install fail " + th7);
             }
-            try {
-                SettingsAppLabel.install(classLoader3);
-                return;
-            } catch (Throwable th8) {
-                L.log("LOSEnhance(settings): app label fail " + th8);
-                return;
-            }
+            return;
         }
         if (!TARGET_PKG.equals(packageName)) {
             return;
@@ -95,9 +78,6 @@ public class LOSEnhanceHook extends XposedModule {
         hookFolderGrid(classLoader4);
         RecentsLock.install(classLoader4);
         FolderBg.install(classLoader4);
-        AppLabel.install(classLoader4);
-        CloneAppsLoader.install(classLoader4);
-        BadgeColor.install(classLoader4);
     }
 
     private static void hookFolderGrid(ClassLoader classLoader) {

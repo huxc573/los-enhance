@@ -2,10 +2,15 @@
 # -*- coding: utf-8 -*-
 """
 LOS Enhance Windows 构建脚本（无 Gradle，仅 SDK 命令行工具）。
-等价于 build.sh，但适配本机 Windows 工具链路径，并规避 MSYS 路径/classpath 分隔符问题。
+等价于 build.sh，但适配 Windows 工具链，并规避 MSYS 路径/classpath 分隔符问题。
 
 用法：python build_win.py
-产出：build/los-enhance-v0.7.3-vc62.apk（已签名）
+产出：build/los-enhance-v<versionName>-vc<versionCode>.apk（已签名）
+
+环境变量：
+    ANDROID_SDK   SDK 根目录，默认依次取 ANDROID_SDK / ANDROID_HOME / ANDROID_SDK_ROOT
+    JAVA_HOME     JDK 根目录（需含 bin/javac.exe），默认取 PATH 里的 javac
+    KEYDIR        签名材料目录，默认仓库内 signing/
 """
 import os
 import re
@@ -17,11 +22,35 @@ import string
 import subprocess
 
 REPO = os.path.dirname(os.path.abspath(__file__))
-JAVA_BIN = r"D:\Dev\Java\Env\jdk-21.0.12.1+1\bin"
-AAPT2 = r"D:\Dev\Android\Sdk\build-tools\35.0.0\aapt2.exe"
-D8_JAR = r"D:\Dev\Android\Sdk\build-tools\35.0.0\lib\d8.jar"
-AS_JAR = r"D:\Dev\Android\Sdk\build-tools\35.0.0\lib\apksigner.jar"
-PLATFORM = r"D:\Dev\Android\Sdk\platforms\android-36\android.jar"
+
+BUILD_TOOLS = "35.0.0"
+PLATFORM_API = "android-36"
+
+
+def _sdk():
+    for k in ("ANDROID_SDK", "ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        v = os.environ.get(k)
+        if v:
+            return v
+    raise SystemExit("未找到 Android SDK，请设置 ANDROID_SDK / ANDROID_HOME / ANDROID_SDK_ROOT")
+
+
+def _java_bin():
+    home = os.environ.get("JAVA_HOME")
+    if home:
+        return os.path.join(home, "bin")
+    javac = shutil.which("javac")
+    if not javac:
+        raise SystemExit("未找到 JDK，请设置 JAVA_HOME 或把 javac 放进 PATH")
+    return os.path.dirname(javac)
+
+
+SDK = _sdk()
+JAVA_BIN = _java_bin()
+AAPT2 = os.path.join(SDK, "build-tools", BUILD_TOOLS, "aapt2.exe")
+D8_JAR = os.path.join(SDK, "build-tools", BUILD_TOOLS, "lib", "d8.jar")
+AS_JAR = os.path.join(SDK, "build-tools", BUILD_TOOLS, "lib", "apksigner.jar")
+PLATFORM = os.path.join(SDK, "platforms", PLATFORM_API, "android.jar")
 
 JAVA = os.path.join(JAVA_BIN, "java.exe")
 JAVAC = os.path.join(JAVA_BIN, "javac.exe")
@@ -36,7 +65,7 @@ RES = os.path.join(WORK, "res")
 GEN = os.path.join(WORK, "gen")
 CLASSES = os.path.join(WORK, "classes")
 DEX = os.path.join(WORK, "dex")
-SIGNING = os.path.join(REPO, "signing")
+SIGNING = os.environ.get("KEYDIR") or os.path.join(REPO, "signing")
 KS = os.path.join(SIGNING, "los-enhance.ks")
 KS_PASS_FILE = os.path.join(SIGNING, "ks.pass")
 
@@ -58,7 +87,7 @@ def run(cmd, **kw):
 
 
 def ensure_keystore():
-    """生成新 keystore（原 keystore 已随 /sdcard 丢失，此为全新签名）。"""
+    """读取 KEYDIR 下的 keystore；不存在时生成一个新的，密码写入同目录 ks.pass。"""
     os.makedirs(SIGNING, exist_ok=True)
     if os.path.exists(KS):
         if not os.path.exists(KS_PASS_FILE):

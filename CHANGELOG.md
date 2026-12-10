@@ -7,6 +7,13 @@
 
 ## [0.7.5] - 2026-11-06 11:56
 
+### Removed
+
+- 应用分身功能整体删除：`Clones`、`CloneTransaction`、`CloneIdHook`、`CloneAppsLoader`、`CloneAppsActivity`、`CloneByApp`，以及依赖分身用户名的标签类 `AppLabel`、`AppLabelAll`、`BadgeLabelHook`、`SettingsAppLabel`、`RecentsAppLabel`、`BadgeColor` 和自检类 `SafetyCheck`。
+- `Config` 移除 `APPNAME_PREFIX` / `CLONENAME_PREFIX`、`appNameKey` / `appDisplayName` / `mapSystemLabel` / `cloneName`；`AppPrefs` 移除 `putCloneLabel` / `getCloneLabel`。
+- 设置页移除「应用分身」页签与全部分身操作；`AndroidManifest.xml` 移除 `CloneAppsActivity` 声明。
+- 根命令执行从 `Clones.run` 迁到独立的 `RootShell`，`ConfigIO` 改用 `RootShell`。
+
 ### Changed
 
 - 快捷方式图标改为自适应图标 `mipmap/ic_lock`：前景复用抽屉「一键锁屏」的 `lock_closed` 路径，背景 `#1e3a5f`，无 tint；锁体占可见区 55%，最远点距中心 25.1dp，落在 66dp 安全圆内。
@@ -16,6 +23,7 @@
 - 设置页主题改为 `Theme.DeviceDefault.NoActionBar`，`onCreate` 中用 `setStatusBarColor` / `setNavigationBarColor` 把状态栏与导航栏刷成内容底色 `#0F0F18`。
 - `SettingsActivity` 的 `android:label` 由「LOS Enhance 设置」改为「LOS Enhance」。
 - 桌面空白处菜单注入的兜底图标由 108dp 视口的 `ic_lock_fg` 改为 24dp 视口的 `lock_closed`（菜单项按 24dp 渲染，108dp 前景缩放后偏小偏位）。
+- `build_win.py` 去掉本机绝对路径，改读 `ANDROID_SDK` / `JAVA_HOME` / `KEYDIR`；`install_win.py` 去掉默认设备地址，改读 `ANDROID_SERIAL` 或命令行参数。
 
 ### Added
 
@@ -23,9 +31,9 @@
 
 ### 验证
 
-- 设备：motorola edge 20 pro，Android 16 (sdk 36)。
-- 装机 APK `sha256 = 82a9f522cd9a14d4df7b1de0437a42db9a9ca3bbf330bdf0ee0b35112e9dc153`。
+- 验证环境：Android 16 (sdk 36)，LineageOS 自带 Launcher3。
 - 长按图标菜单与桌面空白处菜单均出现「一键锁屏」且图标正常；设置页无重复标题、状态栏与内容同色；模块仅安装在 user 0。
+- 分身功能删除后的构建只做了编译与签名验证，未装机；`versionCode` 保持 64 不变。
 
 ## [0.7.4] - 2026-11-03 21:49
 

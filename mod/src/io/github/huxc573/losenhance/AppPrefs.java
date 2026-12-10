@@ -53,32 +53,6 @@ public final class AppPrefs {
         return context.getApplicationContext().getSharedPreferences(Config.PREFS_NAME, 0);
     }
 
-    public static void putCloneLabel(int i, String str, String str2) {
-        SharedPreferences sharedPreferences;
-        if (str == null || str.length() == 0 || (sharedPreferences = get(null)) == null) {
-            return;
-        }
-        SharedPreferences.Editor editorEdit = sharedPreferences.edit();
-        String strCloneLabelKey = cloneLabelKey(i, str);
-        if (str2 == null) {
-            str2 = "";
-        }
-        editorEdit.putString(strCloneLabelKey, str2).apply();
-    }
-
-    public static String getCloneLabel(int i, String str) {
-        SharedPreferences sharedPreferences;
-        String string;
-        if (str == null || str.length() == 0 || (sharedPreferences = get(null)) == null || (string = sharedPreferences.getString(cloneLabelKey(i, str), null)) == null || string.length() == 0) {
-            return null;
-        }
-        return string;
-    }
-
-    private static String cloneLabelKey(int i, String str) {
-        return "appclone_lable/" + i + "/" + str;
-    }
-
     public static boolean connected() {
         return sRemote != null;
     }

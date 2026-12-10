@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  LOS Enhance AndroidManifest.xml —— 从已装 APK v0.7.2 (vc61) 反编译重建
-  来源：aapt2 dump xmltree（原 XML 已被编译，此为还原版本）
-  注意：属性顺序与注释与原始源码可能有差异；资源引用用 @0x7f... 形式标记，
-        实际构建时需换成 @mipmap/ic_launcher 等符号引用。
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.huxc573.losenhance"
     android:versionCode="64"
@@ -74,13 +68,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
-        <!-- 应用管理（分身） -->
-        <activity
-            android:name=".CloneAppsActivity"
-            android:label="应用管理"
-            android:exported="false"
-            android:excludeFromRecents="true" />
 
         <!-- 打开「正在运行的服务」（无界面中转） -->
         <activity

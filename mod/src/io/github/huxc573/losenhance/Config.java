@@ -1,18 +1,11 @@
 package io.github.huxc573.losenhance;
 
 import android.content.SharedPreferences;
-import android.os.SystemClock;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class Config {
-    public static final String APPNAME_PREFIX = "appname_";
-    public static final String CLONENAME_PREFIX = "clonename_";
     public static final int DEFAULT_COLS = 3;
     public static final int DEFAULT_FOLDER_ALPHA = 0;
     public static final int DEFAULT_ROWS = 5;
@@ -53,10 +46,7 @@ public final class Config {
     private static boolean sClearAllLongPress = false;
     private static boolean sLockBadge = true;
     private static final Boolean[] s5gOff = new Boolean[4];
-    private static final Map<String, String> sAppNames = new HashMap();
-    private static final Map<String, String> sCloneNames = new HashMap();
     private static String sInfo = "default";
-    private static volatile long sAppNamesAt = 0;
 
     private Config() {
     }
@@ -95,21 +85,7 @@ public final class Config {
                 }
                 sb.append(c);
             }
-            sAppNames.clear();
-            if (all != null) {
-                for (Map.Entry<String, ?> entry : all.entrySet()) {
-                    String key = entry.getKey();
-                    if (key != null && (entry.getValue() instanceof String)) {
-                        if (key.startsWith(APPNAME_PREFIX)) {
-                            sAppNames.put(key, (String) entry.getValue());
-                        } else if (key.startsWith(CLONENAME_PREFIX)) {
-                            sCloneNames.put(key, (String) entry.getValue());
-                        }
-                    }
-                }
-            }
-            sAppNamesAt = SystemClock.uptimeMillis();
-            sInfo = "cols=" + sCols + " rows=" + sRows + " lock=" + sLockEnabled + " folderAlpha=" + sFolderAlpha + " clearAll=" + sClearAllBtn + " clearAllLongPress=" + sClearAllLongPress + " lockBadge=" + sLockBadge + " 5goff=" + ((Object) sb) + " appNames=" + sAppNames.size() + " raw=" + dumpPrefs(remotePreferences);
+            sInfo = "cols=" + sCols + " rows=" + sRows + " lock=" + sLockEnabled + " folderAlpha=" + sFolderAlpha + " clearAll=" + sClearAllBtn + " clearAllLongPress=" + sClearAllLongPress + " lockBadge=" + sLockBadge + " 5goff=" + ((Object) sb) + " raw=" + dumpPrefs(remotePreferences);
         } catch (Throwable th) {
             sCols = 3;
             sRows = 5;
@@ -127,7 +103,6 @@ public final class Config {
             sClearAllLongPress = false;
             sLockBadge = true;
             Arrays.fill(s5gOff, (Object) null);
-            sAppNames.clear();
             sInfo = "reload failed, using defaults: " + th;
         }
     }
@@ -219,115 +194,6 @@ public final class Config {
             return null;
         }
         return s5gOff[i];
-    }
-
-    public static String appNameKey(int i, String str) {
-        return APPNAME_PREFIX + i + "_" + str;
-    }
-
-    public static String appDisplayName(int i, String str) {
-        if (str == null) {
-            return null;
-        }
-        if (SystemClock.uptimeMillis() - sAppNamesAt > 1000) {
-            refreshAppNames();
-        }
-        return sAppNames.get(appNameKey(i, str));
-    }
-
-    public static String mapSystemLabel(String str) {
-        boolean z;
-        String strSubstring;
-        if (str == null || str.length() == 0) {
-            return null;
-        }
-        if (SystemClock.uptimeMillis() - sAppNamesAt > 1000) {
-            refreshAppNames();
-        }
-        Map<String, String> map = sCloneNames;
-        if (map == null || map.isEmpty()) {
-            return null;
-        }
-        String[] strArr = {"克隆", "Clone", "分身"};
-        int i = 0;
-        while (true) {
-            if (i >= 3) {
-                z = false;
-                break;
-            }
-            String str2 = strArr[i];
-            if (!str.endsWith(str2) || str.length() <= str2.length()) {
-                i++;
-            } else {
-                z = true;
-                break;
-            }
-        }
-        if (!z) {
-            return null;
-        }
-        ArrayList arrayList = new ArrayList(map.keySet());
-        Collections.sort(arrayList);
-        int i2 = 0;
-        while (true) {
-            if (i2 >= 3) {
-                strSubstring = null;
-                break;
-            }
-            String str3 = strArr[i2];
-            if (str.endsWith(str3) && str.length() > str3.length()) {
-                strSubstring = str.substring(0, str.length() - str3.length());
-                break;
-            }
-            i2++;
-        }
-        if (strSubstring == null || strSubstring.length() == 0) {
-            return null;
-        }
-        Iterator it = arrayList.iterator();
-        while (it.hasNext()) {
-            String str4 = map.get((String) it.next());
-            if (str4 != null && str4.length() != 0) {
-                return strSubstring + "·" + str4;
-            }
-        }
-        return null;
-    }
-
-    public static String cloneName(int i) {
-        if (SystemClock.uptimeMillis() - sAppNamesAt > 1000) {
-            refreshAppNames();
-        }
-        return sCloneNames.get(CLONENAME_PREFIX + i);
-    }
-
-    private static void refreshAppNames() {
-        try {
-            Map<String, ?> all = Xp.api().getRemotePreferences(PREFS_NAME).getAll();
-            sAppNamesAt = SystemClock.uptimeMillis();
-            if (all == null) {
-                return;
-            }
-            HashMap map = new HashMap();
-            HashMap map2 = new HashMap();
-            for (Map.Entry<String, ?> entry : all.entrySet()) {
-                String key = entry.getKey();
-                if (key != null && (entry.getValue() instanceof String)) {
-                    if (key.startsWith(APPNAME_PREFIX)) {
-                        map.put(key, (String) entry.getValue());
-                    } else if (key.startsWith(CLONENAME_PREFIX)) {
-                        map2.put(key, (String) entry.getValue());
-                    }
-                }
-            }
-            Map<String, String> map3 = sAppNames;
-            map3.clear();
-            map3.putAll(map);
-            Map<String, String> map4 = sCloneNames;
-            map4.clear();
-            map4.putAll(map2);
-        } catch (Throwable th) {
-        }
     }
 
     public static int cols() {

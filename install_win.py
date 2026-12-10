@@ -7,8 +7,8 @@
 这里用 `pm install --user 0` 一步到位。
 
 用法：
-    python install_win.py                 # 装 build/ 下最新 vc 的 apk，设备默认 10.5.9.52:5555
-    python install_win.py <apk> [serial]
+    python install_win.py                 # 装 build/ 下最新 vc 的 apk，设备取 adb 默认序列号
+    python install_win.py <apk> [serial]  # 指定 apk 与设备（serial 形如 192.0.2.10:5555 或 USB 序列号）
 """
 import glob
 import os
@@ -18,7 +18,7 @@ import sys
 
 PKG = "io.github.huxc573.losenhance"
 REMOTE = "/data/local/tmp/los-enhance.apk"
-DEFAULT_SERIAL = "10.5.9.52:5555"
+DEFAULT_SERIAL = os.environ.get("ANDROID_SERIAL") or None
 REPO = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -47,11 +47,12 @@ def main():
     if not os.path.isfile(apk):
         sys.exit("apk 不存在: " + apk)
 
-    sh(["connect", serial])
+    if serial:
+        sh(["connect", serial])
     rc, out = sh(["shell", "getprop", "ro.product.model"], serial)
     if rc != 0 or not out.strip():
-        sys.exit("设备未连接: " + serial)
-    print("设备:", out.strip(), "|", serial)
+        sys.exit("设备未连接: " + (serial or "adb 默认设备"))
+    print("设备:", out.strip(), "|", serial or "adb 默认设备")
     print("APK :", os.path.basename(apk))
 
     rc, out = sh(["push", apk, REMOTE], serial)

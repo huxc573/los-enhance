@@ -109,7 +109,7 @@ final class ConfigIO {
 
     static TreeSet<String> taskLocks() {
         TreeSet<String> treeSet = new TreeSet<>();
-        Clones.Out outRun = Clones.run("nsenter -t 1 -m -- cat /data/data/com.android.launcher3/files/losenhance_task_locks.txt 2>/dev/null");
+        RootShell.Out outRun = RootShell.run("nsenter -t 1 -m -- cat /data/data/com.android.launcher3/files/losenhance_task_locks.txt 2>/dev/null");
         if (outRun.text != null) {
             for (String str : outRun.text.split("\n")) {
                 String strTrim = str.trim();
@@ -183,13 +183,13 @@ final class ConfigIO {
             }
         }
         sb2.append(" && chown $(stat -c %u:%g ").append(LOCK_DIR).append(") ").append(LOCK_FILE).append(" && chmod 600 ").append(LOCK_FILE);
-        Clones.Out outRun = Clones.run("nsenter -t 1 -m -- sh -c '" + ((Object) sb2) + "'");
+        RootShell.Out outRun = RootShell.run("nsenter -t 1 -m -- sh -c '" + ((Object) sb2) + "'");
         if (!outRun.ok()) {
             throw new Exception("写锁定名单失败：" + outRun.brief());
         }
     }
 
     static void restartLauncher() {
-        Clones.run("killall com.android.launcher3");
+        RootShell.run("killall com.android.launcher3");
     }
 }
