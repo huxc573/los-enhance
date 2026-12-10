@@ -77,9 +77,6 @@ Linux 用 `build.sh`。`META-INF/xposed/*` 必须打包在 APK 根目录且不�
 
 ```
 ├── mod/                    模块源码（AndroidManifest、META-INF/xposed、libs、src）
-├── docs/                   技术文档与恢复说明
-├── patches/                历史补丁脚本（vc52 → v0.7.2 时期的修改记录）
-├── refs/                   LSPosed 配置备份
 ├── build.sh                Linux 构建脚本
 ├── build_win.py            Windows 构建脚本
 ├── install_win.py          安装脚本（仅主空间）
@@ -93,12 +90,5 @@ Linux 用 `build.sh`。`META-INF/xposed/*` 必须打包在 APK 根目录且不�
 |---|---|
 | [libxposed API 102](https://github.com/libxposed/api) | 模块接口，`mod/libs/libxposed/` 下的 jar |
 | Android SDK build-tools 35.0.0 | aapt2 / d8 / apksigner |
-
-## 文档
-
-- [CHANGELOG.md](CHANGELOG.md) — 版本变更、验证方式、遗留问题
-- [docs/项目索引.md](docs/项目索引.md) — 技术索引（0.5.1 / vc52 时期）
-- [docs/应用分身-官方实现分析.md](docs/应用分身-官方实现分析.md) — AOSP 分身机制分析
-- [docs/RECOVERY.md](docs/RECOVERY.md) — 仓库恢复说明
 
 本仓库源码由 v0.7.2 APK 反编译重建，非原始工程源码；结构与变量名可能与原项目不同。

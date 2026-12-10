@@ -2,7 +2,7 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 `versionCode` 手工维护在 `mod/AndroidManifest.xml` 与 `build_win.py`，当前 0.7.5 对应 64。
-更早的历史（vc52 之前）见 `docs/项目索引.md`。
+0.5.1 之前的历史未留存。
 
 ## [Unreleased]
 
