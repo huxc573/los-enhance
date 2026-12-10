@@ -1,5 +1,7 @@
 # LOS Enhance
 
+[![Release](https://img.shields.io/github/v/release/huxc573/los-enhance?label=Release)](https://github.com/huxc573/los-enhance/releases)
+[![Downloads](https://img.shields.io/github/downloads/huxc573/los-enhance/total)](https://github.com/huxc573/los-enhance/releases)
 [![License](https://img.shields.io/github/license/huxc573/los-enhance)](LICENSE)
 [![API](https://img.shields.io/badge/libxposed%20API-102-blue)](https://github.com/libxposed/api)
 
