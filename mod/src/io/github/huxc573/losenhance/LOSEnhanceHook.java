@@ -7,6 +7,8 @@ import java.lang.reflect.Field;
 /* JADX INFO: loaded from: classes.dex */
 public class LOSEnhanceHook extends XposedModule {
     private static final String GRID_OPTION_CLASS = "com.android.launcher3.InvariantDeviceProfile$GridOption";
+    private static final String DIALER_PKG = "com.android.dialer";
+    private static final String INCALLUI_PROC = "com.android.incallui";
     private static final String SETTINGS_PKG = "com.android.settings";
     private static final String SYSTEMUI_PKG = "com.android.systemui";
     private static final String TAG = "LOSEnhance: ";
@@ -63,6 +65,22 @@ public class LOSEnhanceHook extends XposedModule {
                 SettingsHook.install(classLoader3);
             } catch (Throwable th7) {
                 L.log("LOSEnhance(settings): install fail " + th7);
+            }
+            return;
+        }
+        if (DIALER_PKG.equals(packageName)) {
+            ClassLoader classLoader5 = packageReadyParam.getClassLoader();
+            try {
+                Config.reload();
+            } catch (Throwable th8) {
+            }
+            L.log("hooking dialer, proc=" + sProcessName + ", config " + Config.info());
+            if (INCALLUI_PROC.equals(sProcessName)) {
+                try {
+                    CallRecord.install(classLoader5);
+                } catch (Throwable th9) {
+                    L.log("LOSEnhance(dialer): call record install fail " + th9);
+                }
             }
             return;
         }

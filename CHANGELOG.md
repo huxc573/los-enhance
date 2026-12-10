@@ -5,6 +5,15 @@
 版本号真源是仓库根 `VERSION`，`versionCode` 按 `MAJOR*10000 + MINOR*100 + PATCH` 推导，不手写。规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 0.5.1 之前的历史未留存。
 
+## [0.8.0] - 未发布
+
+### Added
+
+- 通话自动录音：接通后自动调用系统拨号器自带的通话录音（`CallRecorder` → `CallRecorderService`，音源 `VOICE_CALL`），视频通话与紧急呼叫跳过，同一通电话只触发一次；`CallRecorder.canRecordInCurrentCountry()` 在开关打开时强制为 true。设置页新增「通话」卡片，默认关。
+- 模块作用域新增 `com.android.dialer`，hook 只装在 `com.android.incallui` 进程。
+- 设置页 `⋮` 菜单新增「保存并重启通话界面（需 root）」。
+- 新增 `docs/call-recording.md`：ROM 自带录音的证据、上游触发条件、模块做法与边界。
+
 ## [0.7.5] - 2026-12-10 20:34
 
 ### Removed

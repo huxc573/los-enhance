@@ -41,6 +41,7 @@ public class SettingsActivity extends Activity {
     private static final int TXT = -1512723;
     private static final int TXT_DIM = -6643546;
     private TextView backupStatus;
+    private CheckBox callRecordCheck;
     private CheckBox clearAllCheck;
     private CheckBox clearAllLongPressCheck;
     private EditText colsInput;
@@ -313,6 +314,22 @@ public class SettingsActivity extends Activity {
         textView12.setPadding(0, dp(6), 0, 0);
         linearLayoutCard7.addView(textView12);
         linearLayout.addView(linearLayoutCard7);
+        linearLayout.addView(section("通话"));
+        LinearLayout linearLayoutCard9 = card();
+        CheckBox checkBox14 = new CheckBox(this);
+        this.callRecordCheck = checkBox14;
+        checkBox14.setText("接通后自动录音");
+        this.callRecordCheck.setTextColor(TXT);
+        this.callRecordCheck.setTextSize(15.0f);
+        this.callRecordCheck.setChecked(this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false));
+        linearLayoutCard9.addView(this.callRecordCheck);
+        TextView textView17 = new TextView(this);
+        textView17.setText("用系统拨号器自带的通话录音（VOICE_CALL），不另抓音频、不加权限；文件在 Music/Recordings/Call recordings。视频通话、紧急呼叫不录。改完从右上角菜单重启通话界面。");
+        textView17.setTextColor(TXT_DIM);
+        textView17.setTextSize(12.0f);
+        textView17.setPadding(0, dp(6), 0, 0);
+        linearLayoutCard9.addView(textView17);
+        linearLayout.addView(linearLayoutCard9);
         Button button = new Button(this);
         button.setText("保存");
         button.setTextColor(-16777216);
@@ -333,7 +350,7 @@ public class SettingsActivity extends Activity {
         textView13.setTextColor(TXT_DIM);
         this.status.setTextSize(12.0f);
         this.status.setPadding(0, dp(12), 0, 0);
-        this.status.setText("当前保存值：列 " + this.prefs.getInt(Config.KEY_COLS, 3) + " / 行 " + this.prefs.getInt(Config.KEY_ROWS, 5) + " / 锁定 " + (this.prefs.getBoolean(Config.KEY_LOCK_ENABLED, true) ? "开" : "关") + " / 文件夹透明度 " + this.prefs.getInt(Config.KEY_FOLDER_BG_ALPHA, 0) + "% / 5G " + fiveGSummary());
+        this.status.setText("当前保存值：列 " + this.prefs.getInt(Config.KEY_COLS, 3) + " / 行 " + this.prefs.getInt(Config.KEY_ROWS, 5) + " / 锁定 " + (this.prefs.getBoolean(Config.KEY_LOCK_ENABLED, true) ? "开" : "关") + " / 文件夹透明度 " + this.prefs.getInt(Config.KEY_FOLDER_BG_ALPHA, 0) + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false) ? "开" : "关"));
         linearLayout.addView(this.status);
         linearLayout.addView(section("配置备份"));
         LinearLayout linearLayoutCard8 = card();
@@ -403,7 +420,7 @@ public class SettingsActivity extends Activity {
         int i = parse(this.colsInput, 3);
         int i2 = parse(this.rowsInput, 5);
         int range = parseRange(this.folderAlphaInput, 0, 0, 100);
-        this.prefs.edit().putInt(Config.KEY_COLS, i).putInt(Config.KEY_ROWS, i2).putInt(Config.KEY_FOLDER_BG_ALPHA, range).putBoolean(Config.KEY_LOCK_ENABLED, this.lockCheck.isChecked()).putBoolean(Config.KEY_LOCK_UNRESTRICTED, this.lockUnresCheck.isChecked()).putBoolean(Config.KEY_LOCK_BADGE, this.lockBadgeCheck.isChecked()).putBoolean(Config.KEY_LOCK_ENTRY_DRAWER, this.drawerLockCheck.isChecked()).putBoolean(Config.KEY_LOCK_ENTRY_SHORTCUT, this.shortcutLockCheck.isChecked()).putBoolean(Config.KEY_LOCK_ENTRY_MENU, this.menuLockCheck.isChecked()).putBoolean(Config.KEY_CLEAR_ALL_BTN, this.clearAllCheck.isChecked()).putBoolean(Config.KEY_FULL_SHOT, this.fullShotCheck.isChecked()).putBoolean(Config.KEY_RENAME_SHOT, this.renameShotCheck.isChecked()).putBoolean(Config.KEY_CLEAR_ALL_LONGPRESS, this.clearAllLongPressCheck.isChecked()).putBoolean(Config.KEY_THREE_FINGER, this.threeFingerCheck.isChecked()).putBoolean(Config.KEY_THREE_FINGER_SWALLOW, this.threeFingerSwallowCheck.isChecked()).commit();
+        this.prefs.edit().putInt(Config.KEY_COLS, i).putInt(Config.KEY_ROWS, i2).putInt(Config.KEY_FOLDER_BG_ALPHA, range).putBoolean(Config.KEY_LOCK_ENABLED, this.lockCheck.isChecked()).putBoolean(Config.KEY_LOCK_UNRESTRICTED, this.lockUnresCheck.isChecked()).putBoolean(Config.KEY_LOCK_BADGE, this.lockBadgeCheck.isChecked()).putBoolean(Config.KEY_LOCK_ENTRY_DRAWER, this.drawerLockCheck.isChecked()).putBoolean(Config.KEY_LOCK_ENTRY_SHORTCUT, this.shortcutLockCheck.isChecked()).putBoolean(Config.KEY_LOCK_ENTRY_MENU, this.menuLockCheck.isChecked()).putBoolean(Config.KEY_CLEAR_ALL_BTN, this.clearAllCheck.isChecked()).putBoolean(Config.KEY_FULL_SHOT, this.fullShotCheck.isChecked()).putBoolean(Config.KEY_RENAME_SHOT, this.renameShotCheck.isChecked()).putBoolean(Config.KEY_CLEAR_ALL_LONGPRESS, this.clearAllLongPressCheck.isChecked()).putBoolean(Config.KEY_THREE_FINGER, this.threeFingerCheck.isChecked()).putBoolean(Config.KEY_THREE_FINGER_SWALLOW, this.threeFingerSwallowCheck.isChecked()).putBoolean(Config.KEY_CALL_RECORD_AUTO, this.callRecordCheck.isChecked()).commit();
         if (!this.fiveGChecks.isEmpty()) {
             SharedPreferences.Editor editorEdit = this.prefs.edit();
             for (int i3 = 0; i3 < this.fiveGChecks.size(); i3++) {
@@ -416,7 +433,7 @@ public class SettingsActivity extends Activity {
         this.colsInput.setText(String.valueOf(i));
         this.rowsInput.setText(String.valueOf(i2));
         this.folderAlphaInput.setText(String.valueOf(range));
-        this.status.setText("已保存：列 " + i + " / 行 " + i2 + " / 锁定 " + (this.lockCheck.isChecked() ? "开" : "关") + " / 文件夹透明度 " + range + "% / 5G " + fiveGSummary());
+        this.status.setText("已保存：列 " + i + " / 行 " + i2 + " / 锁定 " + (this.lockCheck.isChecked() ? "开" : "关") + " / 文件夹透明度 " + range + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.callRecordCheck.isChecked() ? "开" : "关"));
         Toast.makeText(this, "已保存：5G 约 3 秒生效，其余重开对应进程生效", 0).show();
     }
 
@@ -554,6 +571,7 @@ public class SettingsActivity extends Activity {
         popupMenu.getMenu().add("保存并重启状态栏（需 root）");
         popupMenu.getMenu().add("重启框架（system_server，需 root）");
         popupMenu.getMenu().add("重启状态栏（需 root）");
+        popupMenu.getMenu().add("保存并重启通话界面（需 root）");
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.14
             @Override // android.widget.PopupMenu.OnMenuItemClickListener
             public boolean onMenuItemClick(MenuItem menuItem) {
@@ -568,6 +586,8 @@ public class SettingsActivity extends Activity {
                 }
                 if (string.contains("框架")) {
                     SettingsActivity.this.restartSystemServer();
+                } else if (string.contains("通话")) {
+                    SettingsActivity.this.restartInCallUi();
                 } else if (string.contains("状态栏")) {
                     SettingsActivity.this.restartSystemUi();
                 } else {
@@ -596,6 +616,16 @@ public class SettingsActivity extends Activity {
             Toast.makeText(this, "框架重启中：所有应用会重启，界面闪一下", 1).show();
         } catch (Throwable th) {
             ALog.log("restartSystemServer 失败: " + th);
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void restartInCallUi() {
+        try {
+            Runtime.getRuntime().exec(new String[]{"su", "-c", "pkill -f com.android.incallui"});
+            Toast.makeText(this, "通话界面已重启，下次通话生效", 0).show();
+        } catch (Throwable th) {
+            ALog.log("restartInCallUi 失败: " + th);
         }
     }
 

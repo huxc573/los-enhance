@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/github/license/huxc573/los-enhance)](LICENSE)
 [![API](https://img.shields.io/badge/libxposed%20API-102-blue)](https://github.com/libxposed/api)
 
-LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定义、最近任务锁定、一键锁屏、三指截图、5G 开关。
+LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定义、最近任务锁定、一键锁屏、三指截图、5G 开关、通话自动录音。
 
 | 项 | 值 |
 |---|---|
@@ -14,7 +14,7 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 | 系统 | LineageOS（自带 Launcher3 / Quickstep），Android 11+（minSdk 30） |
 | 权限 | `QUERY_ALL_PACKAGES`；配置备份与重启桌面需要 root（`su`） |
 | 许可 | [MIT](LICENSE) |
-| 版本 | 0.7.5（[SemVer](https://semver.org/lang/zh-CN/)） |
+| 版本 | 0.8.0（[SemVer](https://semver.org/lang/zh-CN/)） |
 | 依赖 | 无第三方运行时依赖，不联网 |
 
 ## 特性
@@ -30,6 +30,7 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 | 5G 开关 | 按 SIM 卡槽分别关闭 5G，只动 5G 这一档 |
 | 清除所有 | 可隐藏底部「清除所有」按钮；长按它可打开「正在运行的服务」 |
 | 配置备份 | 设置 + 桌面锁定名单导出为 JSON，可导入并自动重启桌面 |
+| 通话自动录音 | 接通后自动开系统拨号器自带的通话录音，视频通话与紧急呼叫不录，同一通电话只触发一次 |
 
 ## 作用域
 
@@ -39,16 +40,18 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 | `com.android.systemui` | 5G 状态显示 |
 | `com.android.settings` | 长按「清除所有」跳转「正在运行的服务」 |
 | `system`（Android 系统） | 三指截图、后台白名单 |
+| `com.android.dialer` | 通话自动录音（实际 hook 落在 `com.android.incallui` 进程） |
 
 ## 安装
 
 1. 安装 APK
-2. LSPosed 管理器启用模块，作用域勾选 **系统**、**桌面**、**系统界面**、**设置**
+2. LSPosed 管理器启用模块，作用域勾选 **系统**、**桌面**、**系统界面**、**设置**、**拨号器**
 3. 重启设备
 
 ## 使用
 
 - 打开「LOS Enhance」进入设置页，改完从右上角 `⋮` 菜单重启对应进程；`system` 侧的改动需要重启系统。
+- 通话自动录音默认关，打开后从 `⋮` 菜单「保存并重启通话界面」或重启设备生效；录音文件在 `Music/Recordings/Call recordings`。机制与国家白名单见 [docs/call-recording.md](docs/call-recording.md)。
 - 改快捷方式或图标后要清掉系统缓存的快捷方式记录，否则不生效：
 
 ```bash
@@ -93,6 +96,7 @@ mod/
     FolderBg.java                 文件夹背景透明度
     ThreeFingerShot.java          三指截图
     Net5G.java                    5G 状态与开关
+    CallRecord.java               通话自动录音
     BgWhitelist.java              后台白名单
     SettingsHook.java             「正在运行的服务」跳转
     RunningServices.java          运行中服务列表
@@ -108,6 +112,7 @@ build.sh                          Linux 构建脚本
 build_win.py                      Windows 构建脚本
 VERSION                            版本号真源
 docs/VERSIONING.md                 版本、分支与发版规则
+docs/call-recording.md             通话自动录音的机制与边界
 CHANGELOG.md                      变更记录
 LICENSE
 ```

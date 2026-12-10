@@ -11,6 +11,7 @@ public final class Config {
     public static final int DEFAULT_ROWS = 5;
     public static final String KEY_5G_OFF_SLOT0 = "net_5g_off_slot0";
     public static final String KEY_5G_OFF_SLOT1 = "net_5g_off_slot1";
+    public static final String KEY_CALL_RECORD_AUTO = "call_record_auto";
     public static final String KEY_CLEAR_ALL_BTN = "clear_all_button_enabled";
     public static final String KEY_CLEAR_ALL_LONGPRESS = "clear_all_longpress_running_services";
     public static final String KEY_COLS = "folder_cols";
@@ -45,6 +46,7 @@ public final class Config {
     private static boolean sThreeFingerSwallow = true;
     private static boolean sClearAllLongPress = false;
     private static boolean sLockBadge = true;
+    private static boolean sCallRecordAuto = false;
     private static final Boolean[] s5gOff = new Boolean[4];
     private static String sInfo = "default";
 
@@ -71,6 +73,7 @@ public final class Config {
             sThreeFingerSwallow = remotePreferences.getBoolean(KEY_THREE_FINGER_SWALLOW, true);
             sClearAllLongPress = remotePreferences.getBoolean(KEY_CLEAR_ALL_LONGPRESS, false);
             sLockBadge = remotePreferences.getBoolean(KEY_LOCK_BADGE, true);
+            sCallRecordAuto = remotePreferences.getBoolean(KEY_CALL_RECORD_AUTO, false);
             Map<String, ?> all = remotePreferences.getAll();
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < 4; i++) {
@@ -85,7 +88,7 @@ public final class Config {
                 }
                 sb.append(c);
             }
-            sInfo = "cols=" + sCols + " rows=" + sRows + " lock=" + sLockEnabled + " folderAlpha=" + sFolderAlpha + " clearAll=" + sClearAllBtn + " clearAllLongPress=" + sClearAllLongPress + " lockBadge=" + sLockBadge + " 5goff=" + ((Object) sb) + " raw=" + dumpPrefs(remotePreferences);
+            sInfo = "cols=" + sCols + " rows=" + sRows + " lock=" + sLockEnabled + " folderAlpha=" + sFolderAlpha + " clearAll=" + sClearAllBtn + " clearAllLongPress=" + sClearAllLongPress + " lockBadge=" + sLockBadge + " callRecordAuto=" + sCallRecordAuto + " 5goff=" + ((Object) sb) + " raw=" + dumpPrefs(remotePreferences);
         } catch (Throwable th) {
             sCols = 3;
             sRows = 5;
@@ -102,6 +105,7 @@ public final class Config {
             sThreeFingerSwallow = true;
             sClearAllLongPress = false;
             sLockBadge = true;
+            sCallRecordAuto = false;
             Arrays.fill(s5gOff, (Object) null);
             sInfo = "reload failed, using defaults: " + th;
         }
@@ -202,6 +206,10 @@ public final class Config {
 
     public static int rows() {
         return sRows;
+    }
+
+    public static boolean callRecordAuto() {
+        return sCallRecordAuto;
     }
 
     public static boolean lockEnabled() {
