@@ -62,8 +62,6 @@ public class SettingsActivity extends Activity {
     private SharedPreferences prefs;
     private CheckBox renameShotCheck;
     private EditText rowsInput;
-    private CheckBox shareMediaBox;
-    private TextView shareMediaStatus;
     private CheckBox shortcutLockCheck;
     private TextView status;
     private CheckBox threeFingerCheck;
@@ -77,6 +75,9 @@ public class SettingsActivity extends Activity {
     @Override // android.app.Activity
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        // 无 ActionBar 主题下自己把状态栏/导航栏刷成界面底色，避免出现一条不匹配的灰条
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
         AppPrefs.init(this);
         boolean zConnected = AppPrefs.connected();
         SharedPreferences sharedPreferences = AppPrefs.get(this);
@@ -408,9 +409,10 @@ public class SettingsActivity extends Activity {
         linearLayout.addView(linearLayoutCard8);
         final LinearLayout linearLayout5 = new LinearLayout(this);
         linearLayout5.setOrientation(1);
-        while (linearLayout.getChildCount() > 0) {
-            View childAt = linearLayout.getChildAt(0);
-            linearLayout.removeViewAt(0);
+        // 前 2 个是标题行与副标题，固定在 tab 之上；其余内容全部归入「桌面与任务」页
+        while (linearLayout.getChildCount() > 2) {
+            View childAt = linearLayout.getChildAt(2);
+            linearLayout.removeViewAt(2);
             linearLayout5.addView(childAt);
         }
         final LinearLayout linearLayout6 = new LinearLayout(this);
@@ -510,28 +512,6 @@ public class SettingsActivity extends Activity {
                 SettingsActivity.this.cloneRefresh();
             }
         }));
-        CheckBox checkBox14 = new CheckBox(this);
-        this.shareMediaBox = checkBox14;
-        checkBox14.setText("分身共享主用户的相册 / 文件 / 下载（默认关）");
-        this.shareMediaBox.setTextColor(TXT);
-        this.shareMediaBox.setTextSize(14.0f);
-        this.shareMediaBox.setPadding(0, dp(10), 0, 0);
-        this.shareMediaBox.setChecked(Config.cloneShareMedia());
-        this.shareMediaBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.12
-            @Override // android.widget.CompoundButton.OnCheckedChangeListener
-            public void onCheckedChanged(CompoundButton compoundButton, boolean z2) {
-                SettingsActivity.this.applyShareMedia(z2);
-            }
-        });
-        linearLayoutCard9.addView(this.shareMediaBox);
-        TextView textView19 = new TextView(this);
-        this.shareMediaStatus = textView19;
-        textView19.setTextColor(TXT_DIM);
-        this.shareMediaStatus.setTextSize(12.0f);
-        this.shareMediaStatus.setPadding(0, dp(4), 0, 0);
-        this.shareMediaStatus.setText("正在读取…");
-        linearLayoutCard9.addView(this.shareMediaStatus);
-        refreshShareMediaStatus();
         TextView textView20 = new TextView(this);
         textView20.setText("分身是系统的 clone profile，数量上限由系统规则决定（状态行里的数字是现读的）。删除会连同该分身的数据一起删掉，无法恢复。名字只是它在你系统用户列表里的显示名（普通应用读不到别人的用户信息，也不会靠名字判断分身）；留空则用「用户N」。");
         textView20.setTextColor(TXT_DIM);
@@ -771,62 +751,6 @@ public class SettingsActivity extends Activity {
         textView.setPadding(dp(10), dp(8), dp(18), dp(8));
         textView.setTextColor(TXT_DIM);
         return textView;
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void applyShareMedia(final boolean z) {
-        TextView textView = this.shareMediaStatus;
-        if (textView != null) {
-            textView.setText(z ? "正在切换为共享…" : "正在恢复独立…");
-        }
-        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.15
-
-
-            @Override // java.lang.Runnable
-            public void run() {
-                final int iApply = CloneMedia.apply(z);
-                SettingsActivity.this.prefs.edit().putBoolean(Config.KEY_CLONE_SHARE_MEDIA, z).apply();
-                final boolean z2 = z;
-                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.15.1
-
-
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        String str;
-                        if (iApply < 0) {
-                            str = "切换失败（需要 root）";
-                        } else {
-                            str = z2 ? "已对 " + iApply + " 个分身开启共享" : "已对 " + iApply + " 个分身恢复独立";
-                        }
-                        Toast.makeText(SettingsActivity.this, str, 1).show();
-                        SettingsActivity.this.refreshShareMediaStatus();
-                    }
-                });
-            }
-        }, "clone-share-media").start();
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void refreshShareMediaStatus() {
-        if (this.shareMediaStatus == null) {
-            return;
-        }
-        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.16
-            @Override // java.lang.Runnable
-            public void run() {
-                final String strStatus = CloneMedia.status();
-                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.16.1
-
-
-                    @Override // java.lang.Runnable
-                    public void run() {
-                        if (SettingsActivity.this.shareMediaStatus != null && !SettingsActivity.this.isFinishing()) {
-                            SettingsActivity.this.shareMediaStatus.setText("当前：" + strStatus);
-                        }
-                    }
-                });
-            }
-        }, "clone-media-status").start();
     }
 
     /* JADX INFO: Access modifiers changed from: private */

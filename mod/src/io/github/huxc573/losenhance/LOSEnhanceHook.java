@@ -7,7 +7,6 @@ import java.lang.reflect.Field;
 /* JADX INFO: loaded from: classes.dex */
 public class LOSEnhanceHook extends XposedModule {
     private static final String GRID_OPTION_CLASS = "com.android.launcher3.InvariantDeviceProfile$GridOption";
-    private static final String MEDIAPROVIDER_PKG = "com.android.providers.media.module";
     private static final String SETTINGS_PKG = "com.android.settings";
     private static final String SYSTEMUI_PKG = "com.android.systemui";
     private static final String TAG = "LOSEnhance: ";
@@ -61,21 +60,6 @@ public class LOSEnhanceHook extends XposedModule {
                 return;
             } catch (Throwable th3) {
                 L.log("LOSEnhance(sui): recents label fail " + th3);
-                return;
-            }
-        }
-        if (MEDIAPROVIDER_PKG.equals(packageName)) {
-            ClassLoader classLoader2 = packageReadyParam.getClassLoader();
-            try {
-                Config.reload();
-            } catch (Throwable th4) {
-            }
-            L.log("hooking mediaprovider, proc=" + sProcessName + ", shareMedia=" + Config.cloneShareMedia());
-            try {
-                CloneMediaStore.install(classLoader2);
-                return;
-            } catch (Throwable th5) {
-                L.log("LOSEnhance(mp): install fail " + th5);
                 return;
             }
         }

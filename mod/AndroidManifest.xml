@@ -7,8 +7,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.huxc573.losenhance"
-    android:versionCode="62"
-    android:versionName="0.7.3"
+    android:versionCode="64"
+    android:versionName="0.7.5"
     android:compileSdkVersion="34"
     android:compileSdkVersionCodename="14">
 
@@ -34,13 +34,16 @@
         <!-- 设置界面（抽屉入口） -->
         <activity
             android:name=".SettingsActivity"
-            android:label="LOS Enhance 设置"
+            android:label="LOS Enhance"
             android:icon="@0x7f020002"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- 挂载 shortcuts.xml，让「长按图标的一键锁屏快捷方式」（入口 2）真正生效 -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- 一键锁屏：抽屉图标入口 -->

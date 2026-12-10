@@ -24,7 +24,10 @@ public class LockShortcutActivity extends Activity {
             Intent intent = new Intent("android.intent.action.MAIN");
             intent.setClassName(this, "io.github.huxc573.losenhance.LockShortcutActivity");
             intent.addFlags(335544320);
-            int identifier = getResources().getIdentifier("shortcut_lock", "drawable", getPackageName());
+            int identifier = getResources().getIdentifier("ic_lock", "mipmap", getPackageName());
+            if (identifier == 0) {
+                identifier = getResources().getIdentifier("shortcut_lock", "drawable", getPackageName());
+            }
             if (identifier == 0) {
                 identifier = getResources().getIdentifier("lock_closed", "drawable", getPackageName());
             }

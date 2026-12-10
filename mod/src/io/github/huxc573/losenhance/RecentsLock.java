@@ -264,11 +264,10 @@ public final class RecentsLock {
                                 RecentsLock.log(sbAppend2.append(name).toString());
                             }
                         } catch (Throwable th) {
-                            try {
-                                RecentsLock.log("desktop options after: " + th);
-                            } finally {
-                                boolean unused2 = RecentsLock.sInOptions = RecentsLock.DEBUG_TREE;
-                            }
+                            RecentsLock.log("desktop options after: " + th);
+                        } finally {
+                            // 无论成败都复位，让每次弹菜单都尝试注入（反编译把 finally 折叠进 catch 导致只注入一次）
+                            RecentsLock.sInOptions = false;
                         }
                     }
                 }
@@ -347,24 +346,36 @@ public final class RecentsLock {
                     if (drawable == null) {
                         try {
                             Context contextCreatePackageContext = context.createPackageContext("io.github.huxc573.losenhance", 0);
-                            int identifier2 = contextCreatePackageContext.getResources().getIdentifier("ic_lock_fg", "drawable", "io.github.huxc573.losenhance");
+                            // 菜单项按 24dp 渲染，必须用 24dp 视口的 lock_closed；
+                            // ic_lock_fg 是 108dp 自适应图标前景（内容只占中间 ~40%），缩到 24dp 会又小又偏。
+                            int identifier2 = contextCreatePackageContext.getResources().getIdentifier("lock_closed", "drawable", "io.github.huxc573.losenhance");
                             if (identifier2 != 0) {
                                 drawable = contextCreatePackageContext.getDrawable(identifier2);
                             }
                         } catch (Throwable th2) {
                         }
                     }
-                    int i3 = android.R.drawable.ic_lock_idle_lock;
-                    if (drawable == null) {
-                        drawable = context.getDrawable(android.R.drawable.ic_lock_idle_lock);
-                    }
+                    // icon 资源 id 必须能被 launcher 的 context 成功加载，否则 OptionItem 构造时
+                    // ContextCompat.getDrawable 会抛 Resources/FileNotFoundException（ic_lock_idle_lock
+                    // 在 Android 13 已移除），被无障碍反复触发后拖死主线程 → ANR。
+                    int i3 = 0;
                     try {
-                        identifier = context.getResources().getIdentifier("ic_lock", "drawable", "com.android.launcher3");
+                        i3 = context.getResources().getIdentifier("ic_lock", "drawable", "com.android.launcher3");
+                        if (i3 != 0) {
+                            context.getDrawable(i3);
+                        }
                     } catch (Throwable th3) {
-                        identifier = 0;
+                        i3 = 0;
                     }
-                    if (identifier != 0) {
-                        i3 = identifier;
+                    if (i3 == 0) {
+                        i3 = probeLockIcon(context);
+                    }
+                    if (i3 == 0) {
+                        log("lock option: 无可用的锁图标资源，放弃注入");
+                        return;
+                    }
+                    if (drawable == null) {
+                        drawable = context.getDrawable(i3);
                     }
                     Constructor<?> constructor = null;
                     for (Constructor<?> constructor2 : clsFindClass.getDeclaredConstructors()) {
@@ -386,70 +397,19 @@ public final class RecentsLock {
                             return true;
                         }
                     };
-                    Context[] contextArr = {context, sCtx};
-                    int[][] iArr2 = {new int[]{i3, android.R.string.ok}, new int[]{android.R.string.ok, i3}};
+                    // OptionItem 构造签名（已从 launcher smali 确认）：
+                    //   (Context, int labelRes, int icon, StatsLogManager$EventEnum, OnLongClickListener)
+                    // 第一个 int 是 labelRes（字符串资源，走 getText），第二个 int 是 icon（drawable，走 getDrawable），
+                    // 顺序固定不能反。只按正确顺序构造一次，失败即放弃——不在无障碍路径上反复重试抛异常拖死主线程。
                     Object obj3 = null;
-                    int i4 = 0;
-                    while (true) {
-                        if (i4 >= 2) {
-                            i = 0;
-                            break;
-                        }
-                        Context context2 = contextArr[i4];
-                        if (obj3 != null) {
-                            i = 0;
-                            break;
-                        }
-                        Object objNewInstance = obj3;
-                        int i5 = 0;
-                        while (true) {
-                            str = str5;
-                            if (i5 >= 2) {
-                                onLongClickListener = onLongClickListener2;
-                                str2 = str6;
-                                obj3 = objNewInstance;
-                                break;
-                            }
-                            iArr = iArr2[i5];
-                            str2 = str6;
-                            try {
-                                Object[] objArr2 = new Object[5];
-                                objArr2[0] = context2;
-                                objArr2[1] = Integer.valueOf(iArr[0]);
-                                try {
-                                    objArr2[2] = Integer.valueOf(iArr[1]);
-                                    try {
-                                        objArr2[3] = obj;
-                                        objArr2[4] = onLongClickListener2;
-                                        objNewInstance = constructor.newInstance(objArr2);
-                                        onLongClickListener = onLongClickListener2;
-                                        try {
-                                            log("lock option: ctor OK ctx=" + (context2 == context ? str8 : str) + str3 + iArr[0] + "," + iArr[1]);
-                                            obj3 = objNewInstance;
-                                            break;
-                                        } catch (Throwable th4) {
-                                            Throwable cause = th4;
-                                            if (cause instanceof InvocationTargetException) {
-                                                cause = ((InvocationTargetException) cause).getCause();
-                                            }
-                                            log("lock option: ctor fail ctx=" + (context2 == context ? str8 : str) + str3 + iArr[0] + "," + iArr[1] + " -> " + cause);
-                                            i5++;
-                                            continue;
-                                        }
-} catch (Throwable th5) {
-                                        continue;
-                                    }
-} catch (Throwable th6) {
-                                        continue;
-                                    }
-} catch (Throwable th7) {
-                                        continue;
-                                    }
-                        }
-                        i4++;
-                    }
-                    if (obj3 == null) {
-                        log("lock option: 所有构造组合都失败，放弃注入");
+                    i = 0;
+                    try {
+                        context.getText(android.R.string.ok);
+                        obj3 = constructor.newInstance(context, Integer.valueOf(android.R.string.ok), Integer.valueOf(i3), obj, onLongClickListener2);
+                        log("lock option: ctor OK labelRes=ok icon=" + i3);
+                    } catch (Throwable th) {
+                        Throwable cause = th instanceof InvocationTargetException ? ((InvocationTargetException) th).getCause() : th;
+                        log("lock option: ctor 失败，放弃注入 -> " + cause);
                         return;
                     }
                     log("lock option fields: label=" + (setOptionField(obj3, "label", "一键锁屏") ? str6 : "fail") + " icon=" + (setOptionField(obj3, "icon", drawable) ? str6 : "fail"));
@@ -480,6 +440,28 @@ public final class RecentsLock {
             }
         }
         log("lock option skip: ctx=" + (context == null ? "null" : "ok") + " enabled=" + Config.lockEntryMenu());
+    }
+
+    /* 探测一个当前设备上真实存在、能被该 context 成功加载的 framework 锁图标资源 id；返回 0 表示全不可用。
+       android.R.drawable.ic_lock_idle_lock 在较新 Android（含本机 Android 16）已被移除，硬编码会导致
+       getDrawable 抛 FileNotFoundException，被无障碍 createAccessibilityNodeInfo 反复触发 → 主线程 ANR。 */
+    private static int probeLockIcon(Context context) {
+        int[] candidates = {
+            android.R.drawable.ic_lock_idle_lock,
+            android.R.drawable.ic_lock_lock,
+            android.R.drawable.ic_lock_power_off,
+            android.R.drawable.ic_lock_idle_alarm,
+            android.R.drawable.ic_menu_close_clear_cancel,
+            android.R.drawable.ic_menu_view,
+        };
+        for (int id : candidates) {
+            try {
+                context.getDrawable(id);
+                return id;
+            } catch (Throwable ignored) {
+            }
+        }
+        return 0;
     }
 
     private static boolean setOptionField(Object obj, String str, Object obj2) {

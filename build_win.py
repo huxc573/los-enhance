@@ -40,8 +40,8 @@ SIGNING = os.path.join(REPO, "signing")
 KS = os.path.join(SIGNING, "los-enhance.ks")
 KS_PASS_FILE = os.path.join(SIGNING, "ks.pass")
 
-VC = "62"
-VN = "0.7.3"
+VC = "64"
+VN = "0.7.5"
 KS_ALIAS = "los-enhance"
 
 
@@ -133,13 +133,16 @@ def main():
          "--min-sdk-version", "30", "--target-sdk-version", "34"] + flat_files,
         check=True)
 
-    # 3) 打包 META-INF/xposed 到 assets
+    # 3) 打包 META-INF/xposed（libxposed 要求的正确位置，且不压缩）
+    #    必须在 APK 根目录 META-INF/xposed/，LSPosed 按此路径读 module.prop + java_init.list；
+    #    放错到 assets/ 会导致模块在 LSPosed 管理器里整个不显示。
     print("==> META-INF/xposed")
     xposed_dir = os.path.join(MOD, "META-INF", "xposed")
     with zipfile.ZipFile(base_apk, "a") as z:
         for name in os.listdir(xposed_dir):
             z.write(os.path.join(xposed_dir, name),
-                    "assets/META-INF/xposed/" + name)
+                    "META-INF/xposed/" + name,
+                    compress_type=zipfile.ZIP_STORED)
 
     # 4) javac 编译
     print("==> javac")

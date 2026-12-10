@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
-        android:icon="@drawable/lock_closed"
+        android:icon="@mipmap/ic_lock"
         android:enabled="true"
         android:shortcutId="lock_screen"
         android:shortcutShortLabel="@string/lock_widget_desc"

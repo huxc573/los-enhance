@@ -1,95 +1,104 @@
-# 🛑 装包前必看：v0.7.2 (vc61) 有恶性 bug，禁止安装
+# LOS Enhance
 
-vc61 的原始 APK 已从本仓库删除（`baseline/` 已移除）。任何来源的 v0.7.2 APK 含 `Clones.syncWhitelist()` 删包逻辑，
-建分身后会 `pm uninstall --user` 删掉 `com.android.providers.settings` 等命脉包，
-导致 **system_server 崩溃 → 进桌面无限重启，无法恢复**。
+LineageOS 桌面包（Launcher3 / Quickstep）增强模块，基于 libxposed API 102。
 
-**要装就装 vc62 / 0.7.3**（已修复，见 `build/los-enhance-v0.7.3-vc62.apk`）。
-不要 `pm install` 任何 vc61 / v0.7.2 包。
-
----
-
-# ⚠️ 本版本不可信 —— 请勿作为可靠源码使用
-
-**本仓库是数据恢复产物，不是原始项目仓库。**
-
-## 为什么不可信
-
-| 事实 | 说明 |
+| | |
 |---|---|
-| 源码来自反编译 | 38 个 `.java` 全部由 jadx 从已安装 APK（v0.7.2）反编译而来，**非原始源码** |
-| 结构为推断还原 | 目录结构参照历史文档与 APK 内容重建，**非原始布局** |
-| 文档为副本 | `docs/项目索引.md` 是历史记忆文件的转存 |
-| 无历史 | 原项目从未推送过 GitHub，本仓库是全新初始化的，**没有原始提交记录** |
+| 包名 | `io.github.huxc573.losenhance` |
+| 当前版本 | 0.7.5 (versionCode 64) |
+| 最低系统 | Android 11 (minSdk 30) |
+| 最新 release | `v0.7.3-vc62` |
 
-> 注：本仓库源码已通过编译验证（vc62/0.7.3 成功构建出包），
-> Windows 构建脚本为 `build_win.py`（原 `build.sh` 是 Linux 路径，本机不适用）。
+## 功能
 
-## 准确的说法
+- 文件夹网格列数 / 行数自定义
+- 最近任务锁定（「全部清除」时保留锁定项）
+- 应用分身：新建 / 删除分身、指定分身 ID、改名、分身内应用管理
+- 一键锁屏（桌面空白处长按菜单、长按图标菜单、抽屉独立入口）
+- 应用标签、后台白名单、5G 状态显示、三指截图、SIM 卡槽状态
 
-- ✅ 可以：作为**线索留存**，用于回溯功能实现、类名、方法签名
-- ✅ 可以：作为**证据**说明最后一版（0.7.2 / vc61）有哪些类
-- ❌ 不可以：当作**权威源码**修改后直接构建
-- ❌ 不可以：据此认为原始项目结构就是这样
+## 要求
 
-## 更可靠的替代来源
+- LineageOS（自带 Launcher3 / Quickstep）
+- LSPosed，且支持 libxposed API 102
+- 分身相关功能需要 root（`su`）
 
-按可信度排序：
+## 安装
 
-1. **已装 APK**：`io.github.huxc573.losenhance` v0.7.2 —— 这是唯一"真实运行过"的证据
-2. **`docs/项目索引.md`**：488 行技术文档，来自当时的记忆文件，**比反编译源码更接近事实**
-3. **本仓库源码**：仅作参考
+> **v0.7.2 (vc61) 禁止安装。** 该版本含 `Clones.syncWhitelist()` 删包逻辑，建分身后会 `pm uninstall --user`
+> 删掉 `com.android.providers.settings` 等命脉系统包，导致 system_server 崩溃、进桌面无限重启且无法恢复。
+> 只装 0.7.5 (vc64) 或 release 中的 v0.7.3-vc62。
 
-## 事故背景
+1. 安装 APK。本仓库自 0.7.3 起使用全新签名，覆盖安装旧版需要核心破解，或先卸载旧版。
+2. 在 LSPosed 中启用模块，作用域勾选 `system`、`com.android.launcher3`、`com.android.systemui`、`com.android.settings`。
+3. 重启系统。
 
-2026-10-15 之前，`/sdcard` 被误删，此项目的原始文件目录丢失。
-本仓库是在之后尽力恢复的产物，**不代表原始状态**。
+只装主空间（`adb install` 没有 `--user` 参数，会装到所有用户空间）：
 
----
-
-# LOS Enhance 项目还原包
-
-**包名**：`io.github.huxc573.losenhance`
-**当前版本**：0.7.3 (versionCode 62) —— 已修复 vc61 的删包 bug
-**项目性质**：LineageOS 桌面包（Launcher3 / Quickstep）增强模块，libxposed API 102
-
-## 内容概览
-
-```
-├── mod/
-│   ├── AndroidManifest.xml      ← 从 APK 反编译重建
-│   ├── META-INF/xposed/         ← 模块声明原件（从 APK 提取，可信）
-│   ├── libs/libxposed/          ← 依赖 jar（复用同款，可信）
-│   └── src/                     ← 38 个反编译 .java + 15 个资源 XML
-├── patches/                     ← 34 个历史补丁脚本（真实文件）
-├── build/                       ← 构建输出（git 忽略，只留当次产物）
-├── build_win.py                 ← Windows 构建脚本（替代 Linux build.sh）
-├── docs/项目索引.md             ← 488 行技术文档（可信）
-├── docs/应用分身-官方实现分析.md ← 官方分身逆向结论（必读，勿丢）
-└── refs/lsposed-backup/         ← LSPosed 配置备份（真实文件）
+```bash
+python install_win.py
 ```
 
-> 历史构建产物已不入库。发布产物见 GitHub Releases。
+验证：`adb shell dumpsys package io.github.huxc573.losenhance | grep installed=`，应只有 `User 0` 为 `true`。
 
-## 目录内各部分的可信度
+## 使用
 
-| 路径 | 可信度 | 来源 |
-|---|---|---|
-| `patches/*.py` | 🟢 高 | 原始文件，未改动 |
-| `docs/项目索引.md` | 🟢 高 | 原始文件转存 |
-| `docs/应用分身-官方实现分析.md` | 🟢 高 | 旧会话记录提取，分条标注可信度 |
-| `refs/lsposed-backup/` | 🟢 高 | 原始备份 |
-| `mod/META-INF/xposed/` | 🟢 高 | 从 APK 直接提取 |
-| `mod/libs/libxposed/` | 🟡 中 | 同款 jar，来自另一项目 |
-| `mod/AndroidManifest.xml` | 🟡 中 | 反编译重建，符号引用需还原 |
-| `mod/src/**/*.java` | 🔴 低 | 反编译产物，未经编译验证 |
-| `mod/src/res/*.xml` | 🔴 低 | 反编译产物 |
+- 打开「LOS Enhance」进入设置页，分「桌面与任务」「应用分身」两个页签。
+- 改完桌面侧配置后，从设置页右上角 `⋮` 菜单重启对应进程；system_server 侧的改动需要重启系统。
+- 一键锁屏有三个入口：桌面空白处长按菜单、长按应用图标菜单、抽屉中的独立「一键锁屏」图标。
+- 修改快捷方式或图标后，需要清掉系统缓存的快捷方式记录，否则改动不生效：
 
-## 关键技术事实（摘自 项目索引.md，原样引用）
+```bash
+adb shell cmd shortcut clear-shortcuts io.github.huxc573.losenhance
+```
 
-- **构建链**：javac → D8 → `aapt2 compile --dir res` → `aapt2 link` → 补 `META-INF/xposed/*` → zipalign → apksigner
-- **装机**：必须先 `cp` 到 `/data/local/tmp`（`/sdcard` 是 FUSE，`pm install` 读不到）
-- **生效**：桌面侧改动 `killall -9 com.android.launcher3`；system_server 侧须重启框架
-- **读私有文件**：`nsenter -t 1 -m -- cmd sh -c`（普通 root shell 读不到 `/data/data`）
+## 构建
 
-详细缺失清单见 `RECOVERY-REPORT.md`。
+Windows：
+
+```bash
+python build_win.py
+```
+
+依赖 JDK 21、Android SDK build-tools 35.0.0、platforms/android-36；产物输出到 `build/`（已 git 忽略）。
+
+Linux 用 `build.sh`。`META-INF/xposed/*` 必须打包在 APK 根目录且不压缩，写到 `assets/` 下会导致模块在 LSPosed 中不显示。
+
+## 已知问题
+
+- **分身存储卷不可用（ROM 层，与模块无关）**：LOS 的 vold 对 CLONE 分身的 `emulated;<id>` 卷 `UNMOUNTABLE`，`/data/media/<id>` 属主带 uid 偏移导致 FUSE 挂载失败。分身内直接读存储的应用拿不到文件，走 SAF 文件选择器的应用可读主用户存储。
+- **分身空间缺少系统设置会导致主空间设置闪退**：主空间「设置 → 应用」会遍历所有用户为自身包建 context，分身里没有 `com.android.settings` 时抛 `IllegalStateException: Own package not found for user <id>`。补包：
+  ```bash
+  adb shell pm install-existing --user <id> com.android.settings
+  ```
+- **按包名搜索可能命中「一键锁屏」**：抽屉里有两个 LAUNCHER 入口（主程序与 `LockActivity`）。长按菜单的快捷方式走 `LockShortcutActivity`，摘掉 `LockActivity` 的 LAUNCHER intent-filter 不影响快捷方式。
+
+## 目录
+
+```
+├── mod/                    模块源码（AndroidManifest、META-INF/xposed、libs、src）
+├── docs/                   技术文档与恢复说明
+├── patches/                历史补丁脚本（vc52 → v0.7.2 时期的修改记录）
+├── refs/                   LSPosed 配置备份
+├── build.sh                Linux 构建脚本
+├── build_win.py            Windows 构建脚本
+├── install_win.py          安装脚本（仅主空间）
+├── CHANGELOG.md            变更记录
+└── README.md
+```
+
+## 第三方组件
+
+| 组件 | 用途 |
+|---|---|
+| [libxposed API 102](https://github.com/libxposed/api) | 模块接口，`mod/libs/libxposed/` 下的 jar |
+| Android SDK build-tools 35.0.0 | aapt2 / d8 / apksigner |
+
+## 文档
+
+- [CHANGELOG.md](CHANGELOG.md) — 版本变更、验证方式、遗留问题
+- [docs/项目索引.md](docs/项目索引.md) — 技术索引（0.5.1 / vc52 时期）
+- [docs/应用分身-官方实现分析.md](docs/应用分身-官方实现分析.md) — AOSP 分身机制分析
+- [docs/RECOVERY.md](docs/RECOVERY.md) — 仓库恢复说明
+
+本仓库源码由 v0.7.2 APK 反编译重建，非原始工程源码；结构与变量名可能与原项目不同。

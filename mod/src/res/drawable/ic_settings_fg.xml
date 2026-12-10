@@ -1,27 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 设置入口图标前景：三档滑杆（Material tune 风格）。
+     108dp 画布，轨道 y=41/54/67、x=36..72，把手各偏离轨道中心，
+     包围盒 x 33..75 / y 32..76，最远点距中心 30.4dp，落在 66dp 安全圆内。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:height="108dp"
     android:width="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M32,40 L76,40"
+        android:pathData="M36,41 L72,41"
         android:strokeColor="#ffffffff"
         android:strokeWidth="6"
         android:strokeLineCap="round"/>
     <path
-        android:fillColor="#ffffffff"
-        android:pathData="M60,28 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0"/>
-    <path
-        android:pathData="M32,54 L76,54"
+        android:pathData="M36,54 L72,54"
         android:strokeColor="#ffffffff"
         android:strokeWidth="6"
         android:strokeLineCap="round"/>
     <path
-        android:fillColor="#ffffffff"
-        android:pathData="M48,68 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0"/>
+        android:pathData="M36,67 L72,67"
+        android:strokeColor="#ffffffff"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
     <path
-        android:pathData="M32,68 L76,68"
+        android:pathData="M62,35 L62,47"
+        android:strokeColor="#ffffffff"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M46,48 L46,60"
+        android:strokeColor="#ffffffff"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M58,61 L58,73"
         android:strokeColor="#ffffffff"
         android:strokeWidth="6"
         android:strokeLineCap="round"/>

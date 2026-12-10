@@ -20,7 +20,6 @@ public final class Config {
     public static final String KEY_5G_OFF_SLOT1 = "net_5g_off_slot1";
     public static final String KEY_CLEAR_ALL_BTN = "clear_all_button_enabled";
     public static final String KEY_CLEAR_ALL_LONGPRESS = "clear_all_longpress_running_services";
-    public static final String KEY_CLONE_SHARE_MEDIA = "clone_share_media";
     public static final String KEY_COLS = "folder_cols";
     public static final String KEY_FOLDER_BG_ALPHA = "folder_bg_alpha";
     public static final String KEY_FULL_SHOT = "fullscreenshot_enabled";
@@ -52,7 +51,6 @@ public final class Config {
     private static boolean sThreeFinger = true;
     private static boolean sThreeFingerSwallow = true;
     private static boolean sClearAllLongPress = false;
-    private static boolean sCloneShareMedia = false;
     private static boolean sLockBadge = true;
     private static final Boolean[] s5gOff = new Boolean[4];
     private static final Map<String, String> sAppNames = new HashMap();
@@ -81,7 +79,6 @@ public final class Config {
             sRenameShot = remotePreferences.getBoolean(KEY_RENAME_SHOT, true);
             sThreeFinger = remotePreferences.getBoolean(KEY_THREE_FINGER, true);
             sThreeFingerSwallow = remotePreferences.getBoolean(KEY_THREE_FINGER_SWALLOW, true);
-            sCloneShareMedia = remotePreferences.getBoolean(KEY_CLONE_SHARE_MEDIA, false);
             sClearAllLongPress = remotePreferences.getBoolean(KEY_CLEAR_ALL_LONGPRESS, false);
             sLockBadge = remotePreferences.getBoolean(KEY_LOCK_BADGE, true);
             Map<String, ?> all = remotePreferences.getAll();
@@ -201,10 +198,6 @@ public final class Config {
 
     public static boolean threeFingerSwallow() {
         return sThreeFingerSwallow;
-    }
-
-    public static boolean cloneShareMedia() {
-        return sCloneShareMedia;
     }
 
     public static boolean clearAllLongPressRunningServices() {
