@@ -5,7 +5,7 @@
 版本号真源是仓库根 `VERSION`，`versionCode` 按 `MAJOR*10000 + MINOR*100 + PATCH` 推导，不手写。规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 0.5.1 之前的历史未留存。
 
-## [0.8.0] - 未发布
+## [0.8.0] - 2026-12-11 11:45
 
 ### Added
 
