@@ -14,8 +14,8 @@
 | 录音音源 | `integer/call_recording_audio_source = 4`（`MediaRecorder.AudioSource.VOICE_CALL`） | 同上 |
 | 国家白名单 | `res/xml/call_record_states.xml` 中 `iso="cn" allowed=true` | `aapt2 dump xmltree` |
 | 权限 | `CAPTURE_AUDIO_OUTPUT: granted=true`、`RECORD_AUDIO: granted=true`（User 0） | `dumpsys package com.android.dialer` |
-| 录音服务进程 | `CallRecorderService` 声明 `android:process="com.android.incallui"` | 清单 `aapt2 dump xmltree` |
-| 文件落点 | `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI`，`RELATIVE_PATH = Recordings/Call recordings`（即 `/sdcard/Music/Recordings/Call recordings`），元数据在 `callrecordings.db` | `CallRecording.generateMediaInsertValues` |
+| 进程划分 | 整个清单只有 `CallRecorderService` 一处 `android:process="com.android.incallui"`；`InCallActivity`、`InCallServiceImpl` 无 process 属性 → 主进程 `com.android.dialer` | 清单 `aapt2 dump xmltree` |
+| 文件落点 | `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI`，`RELATIVE_PATH = Recordings/Call recordings`；实际路径 **`/sdcard/Recordings/Call recordings/`**（卷根，不在 `Music/` 下），元数据在 `callrecordings.db` | `CallRecording.generateMediaInsertValues` + 实测 |
 
 ## 上游实现（LineageOS `packages/apps/Dialer`，分支 `lineage-23.0`）
 
@@ -40,11 +40,17 @@
 - 只覆盖走 Telecom 的 SIM 卡通话（含运营商 VoLTE/VoWiFi）；微信等 App 自带语音不走 Telecom，录不到。
 - 视频通话、紧急呼叫不录（与上游按钮条件对齐，紧急呼叫另有法律风险）。
 - `VOICE_CALL` 能否同时采到双方声音取决于机型音频 HAL，本机（moto edge 20 pro / pstar）尚未在真实通话中验证。
-- 只在 `com.android.incallui` 进程装 hook；作用域必须包含 `com.android.dialer`，改作用域后要重启框架或设备。
+- 事件（`CallButtonPresenter` / `CallList` / `DialerCall`）在主进程 `com.android.dialer`，录音服务在 `com.android.incallui`；两个进程都要装 hook，作用域必须包含 `com.android.dialer`，改作用域后要重启框架或设备。
 - 开关默认关。
 
 ## 启用与验证
 
 - 作用域：`mod/META-INF/xposed/scope.list` 已含 `com.android.dialer`（`module.prop` 里 `staticScope=true`）。升级 APK 后需重启设备，LSPosed 才会重新读取作用域并重载新 dex。
 - 开关：设置页「通话 → 接通后自动录音」，默认关。改动后重启 `com.android.incallui`（`⋮` 菜单「保存并重启通话界面」，或重启设备）。
-- 验证：`adb logcat | grep LOSEnhance` 应出现 `hooking dialer, proc=com.android.incallui` 与 `call-record: hooked ...`；接通后出现 `已开始录音，号码尾号=xxxx`；文件出现在 `Music/Recordings/Call recordings`。
+- 验证：LSPosed 日志里应出现 `hooking dialer, proc=com.android.dialer`（主进程）与 `call-record: hook ok: ...`；接通后出现 `已开始录音，号码尾号=xxxx`；文件出现在 `/sdcard/Recordings/Call recordings/`。
+
+## 实测（2026-12-11 09:31，pstar / LOS 23.2）
+
+- 拨出 10010，走 1 号卡；接通瞬间模块日志 `call-record: 已开始录音`，MediaRecorder 在 `com.android.incallui` 进程起 `AudioRecord`（logcat `AudioRecord: createRecord_l(56)`）。
+- 通话 13.6 s 后挂断：`MediaStore` 记录 `_id=84449`、`is_pending=0`，文件 `/sdcard/Recordings/Call recordings/10010_261211_093116733.amr`，40188 B，AMR-WB 折算约 2.95 KB/s，与 `MediaRecorder` 实际码率一致（非静音）。
+- 反例记录：hook 只装在 `com.android.incallui` 时，三通电话都录不到——该进程只有录音服务，事件全在主进程，`probe` 一条不打。

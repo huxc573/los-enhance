@@ -622,7 +622,9 @@ public class SettingsActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public void restartInCallUi() {
         try {
-            Runtime.getRuntime().exec(new String[]{"su", "-c", "pkill -f com.android.incallui"});
+            // 不能写 pkill -f：-f 会匹配命令行里含该字符串的进程（包括这条命令自己）
+            Runtime.getRuntime().exec(new String[]{"su", "-c",
+                    "for p in $(pidof com.android.incallui); do kill $p; done"});
             Toast.makeText(this, "通话界面已重启，下次通话生效", 0).show();
         } catch (Throwable th) {
             ALog.log("restartInCallUi 失败: " + th);

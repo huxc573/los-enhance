@@ -40,7 +40,7 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 | `com.android.systemui` | 5G 状态显示 |
 | `com.android.settings` | 长按「清除所有」跳转「正在运行的服务」 |
 | `system`（Android 系统） | 三指截图、后台白名单 |
-| `com.android.dialer` | 通话自动录音（实际 hook 落在 `com.android.incallui` 进程） |
+| `com.android.dialer` | 通话自动录音（事件在主进程，录音服务在 `com.android.incallui` 进程，两处都装 hook） |
 
 ## 安装
 
@@ -51,7 +51,7 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 ## 使用
 
 - 打开「LOS Enhance」进入设置页，改完从右上角 `⋮` 菜单重启对应进程；`system` 侧的改动需要重启系统。
-- 通话自动录音默认关，打开后从 `⋮` 菜单「保存并重启通话界面」或重启设备生效；录音文件在 `Music/Recordings/Call recordings`。机制与国家白名单见 [docs/call-recording.md](docs/call-recording.md)。
+- 通话自动录音默认关，打开后从 `⋮` 菜单「保存并重启通话界面」或重启设备生效；录音文件在 `/sdcard/Recordings/Call recordings/`。机制与国家白名单见 [docs/call-recording.md](docs/call-recording.md)。
 - 改快捷方式或图标后要清掉系统缓存的快捷方式记录，否则不生效：
 
 ```bash

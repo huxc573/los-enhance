@@ -14,6 +14,12 @@
 - 设置页 `⋮` 菜单新增「保存并重启通话界面（需 root）」。
 - 新增 `docs/call-recording.md`：ROM 自带录音的证据、上游触发条件、模块做法与边界。
 
+### 验证
+
+- 装机（`pm install -r --user 0`）：`0.8.0-dev.5+bd473cc-dirty`、`versionCode=800`，仅 User 0。
+- 拨出 10010（1 号卡）接通瞬间自动开录；挂断后 MediaStore 落在 `Recordings/Call recordings/10010_261211_093116733.amr`，40188 B / 13.6 s，`is_pending=0`。
+- 反面结论：hook 只装 `com.android.incallui` 时三通电话全不触发——`InCallActivity` / `InCallServiceImpl` 跑在主进程 `com.android.dialer`，清单里只有 `CallRecorderService` 声明了 `android:process`。
+
 ## [0.7.5] - 2026-12-10 20:34
 
 ### Removed

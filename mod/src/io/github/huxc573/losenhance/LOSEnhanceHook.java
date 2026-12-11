@@ -8,7 +8,6 @@ import java.lang.reflect.Field;
 public class LOSEnhanceHook extends XposedModule {
     private static final String GRID_OPTION_CLASS = "com.android.launcher3.InvariantDeviceProfile$GridOption";
     private static final String DIALER_PKG = "com.android.dialer";
-    private static final String INCALLUI_PROC = "com.android.incallui";
     private static final String SETTINGS_PKG = "com.android.settings";
     private static final String SYSTEMUI_PKG = "com.android.systemui";
     private static final String TAG = "LOSEnhance: ";
@@ -75,12 +74,12 @@ public class LOSEnhanceHook extends XposedModule {
             } catch (Throwable th8) {
             }
             L.log("hooking dialer, proc=" + sProcessName + ", config " + Config.info());
-            if (INCALLUI_PROC.equals(sProcessName)) {
-                try {
-                    CallRecord.install(classLoader5);
-                } catch (Throwable th9) {
-                    L.log("LOSEnhance(dialer): call record install fail " + th9);
-                }
+            // InCallActivity 在主进程 com.android.dialer，CallRecorderService 在 com.android.incallui，
+            // 两个进程都要装：事件在主进程，录音服务在另一个进程（AIDL 跨进程调用）
+            try {
+                CallRecord.install(classLoader5);
+            } catch (Throwable th9) {
+                L.log("LOSEnhance(dialer): call record install fail " + th9);
             }
             return;
         }
