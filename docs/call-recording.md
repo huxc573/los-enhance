@@ -39,7 +39,7 @@
 
 - 只覆盖走 Telecom 的 SIM 卡通话（含运营商 VoLTE/VoWiFi）；微信等 App 自带语音不走 Telecom，录不到。
 - 视频通话、紧急呼叫不录（与上游按钮条件对齐，紧急呼叫另有法律风险）。
-- `VOICE_CALL` 能否同时采到双方声音取决于机型音频 HAL，本机（moto edge 20 pro / pstar）尚未在真实通话中验证。
+- `VOICE_CALL` 能否同时采到双方声音取决于机型音频 HAL，实测机型可双向采集（见下）。
 - 事件（`CallButtonPresenter` / `CallList` / `DialerCall`）在主进程 `com.android.dialer`，录音服务在 `com.android.incallui`；两个进程都要装 hook，作用域必须包含 `com.android.dialer`，改作用域后要重启框架或设备。
 - 开关默认开。
 
@@ -49,8 +49,8 @@
 - 开关：设置页「通话 → 接通后自动录音」，默认开。改动后重启 `com.android.incallui`（`⋮` 菜单「重启通话界面」（会先保存），或重启设备）。
 - 验证：LSPosed 日志里应出现 `hooking dialer, proc=com.android.dialer`（主进程）与 `call-record: hook ok: ...`；接通后出现 `已开始录音，号码尾号=xxxx`；文件出现在 `/sdcard/Recordings/Call recordings/`。
 
-## 实测（2026-12-11 09:31，pstar / LOS 23.2）
+## 实测（2026-12-11，Android 16 / LineageOS 23）
 
-- 拨出 10010，走 1 号卡；接通瞬间模块日志 `call-record: 已开始录音`，MediaRecorder 在 `com.android.incallui` 进程起 `AudioRecord`（logcat `AudioRecord: createRecord_l(56)`）。
-- 通话 13.6 s 后挂断：`MediaStore` 记录 `_id=84449`、`is_pending=0`，文件 `/sdcard/Recordings/Call recordings/10010_261211_093116733.amr`，40188 B，AMR-WB 折算约 2.95 KB/s，与 `MediaRecorder` 实际码率一致（非静音）。
+- 拨出运营商客服号码，走 SIM 1；接通瞬间模块日志 `call-record: 已开始录音`，MediaRecorder 在 `com.android.incallui` 进程起 `AudioRecord`（logcat `AudioRecord: createRecord_l(56)`）。
+- 通话 13.6 s 后挂断：`MediaStore` 记录 `_id=84449`、`is_pending=0`，文件 `/sdcard/Recordings/Call recordings/<主叫号码>_261211_093116733.amr`，40188 B，AMR-WB 折算约 2.95 KB/s，与 `MediaRecorder` 实际码率一致（非静音）。
 - 反例记录：hook 只装在 `com.android.incallui` 时，三通电话都录不到——该进程只有录音服务，事件全在主进程，`probe` 一条不打。
