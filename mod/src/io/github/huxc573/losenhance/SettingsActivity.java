@@ -60,6 +60,7 @@ public class SettingsActivity extends Activity {
     private static final int TXT_DIM = -6643546;
     private TextView backupStatus;
     private TextView lockListStatus;
+    private TextView rootStatus;
     private CheckBox callRecordCheck;
     private CheckBox clearAllCheck;
     private CheckBox clearAllLongPressCheck;
@@ -96,6 +97,7 @@ public class SettingsActivity extends Activity {
         applyLockEntries(this.prefs.getBoolean(Config.KEY_LOCK_ENTRY_DRAWER, z), this.prefs.getBoolean(Config.KEY_LOCK_ENTRY_SHORTCUT, z));
         setContentView(buildUi());
         ALog.log("SettingsActivity.onCreate 框架已连接=" + AppPrefs.connected());
+        checkRoot();
         refreshLockCount();
         if (!zConnected) {
             this.status.setText(((Object) this.status.getText()) + "\n未连接 Xposed 服务：设置只存在本机。");
@@ -366,6 +368,13 @@ public class SettingsActivity extends Activity {
         textView18.setTextSize(12.0f);
         textView18.setText("与最近任务里的锁定共用一份名单 · 按用户分开（行首括号是用户 ID）");
         linearLayoutCard10.addView(textView18);
+        this.rootStatus = new TextView(this);
+        this.rootStatus.setTextColor(TXT_DIM);
+        this.rootStatus.setTextSize(12.0f);
+        this.rootStatus.setPadding(0, dp(6), 0, 0);
+        this.rootStatus.setText("root：检查中…");
+        this.rootStatus.setOnClickListener(v -> SettingsActivity.this.checkRoot());
+        linearLayoutCard10.addView(this.rootStatus);
         LinearLayout linearLayout5 = new LinearLayout(this);
         linearLayout5.setOrientation(0);
         linearLayout5.setPadding(0, dp(10), 0, 0);
@@ -717,6 +726,28 @@ public class SettingsActivity extends Activity {
         if (lockListStatus != null) {
             refreshLockCount();
         }
+    }
+
+    private void checkRoot() {
+        if (this.rootStatus == null) {
+            return;
+        }
+        this.rootStatus.setTextColor(TXT_DIM);
+        this.rootStatus.setText("root：检查中…");
+        new Thread(() -> {
+            RootShell.Out out = RootShell.run("id -u");
+            final boolean ok = out != null && out.code == 0 && out.text != null
+                    && out.text.trim().equals("0");
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || this.rootStatus == null) {
+                    return;
+                }
+                this.rootStatus.setTextColor(ok ? TXT_DIM : 0xFFFF8A65);
+                this.rootStatus.setText(ok
+                        ? "root：已授权"
+                        : "root：未授权 · 名单仍可编辑，保存后重启桌面生效；配置备份与重启桌面需授权 · 点此重检");
+            });
+        }, "root-check").start();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
