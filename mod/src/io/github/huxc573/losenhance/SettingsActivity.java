@@ -148,6 +148,13 @@ public class SettingsActivity extends Activity {
         textView3.setTextColor(TXT_DIM);
         textView3.setTextSize(12.0f);
         linearLayout.addView(textView3);
+        this.rootStatus = new TextView(this);
+        this.rootStatus.setTextColor(TXT_DIM);
+        this.rootStatus.setTextSize(12.0f);
+        this.rootStatus.setPadding(0, dp(6), 0, 0);
+        this.rootStatus.setText("root：检查中…");
+        this.rootStatus.setOnClickListener(v -> SettingsActivity.this.checkRoot());
+        linearLayout.addView(this.rootStatus);
         linearLayout.addView(section("文件夹网格"));
         LinearLayout linearLayoutCard = card();
         this.colsInput = numberRow(linearLayoutCard, "列数", this.prefs.getInt(Config.KEY_COLS, 3));
@@ -364,13 +371,6 @@ public class SettingsActivity extends Activity {
         textView18.setTextSize(12.0f);
         textView18.setText("与最近任务里的锁定共用一份名单 · 按用户分开（行首括号是用户 ID）");
         linearLayoutCard10.addView(textView18);
-        this.rootStatus = new TextView(this);
-        this.rootStatus.setTextColor(TXT_DIM);
-        this.rootStatus.setTextSize(12.0f);
-        this.rootStatus.setPadding(0, dp(6), 0, 0);
-        this.rootStatus.setText("root：检查中…");
-        this.rootStatus.setOnClickListener(v -> SettingsActivity.this.checkRoot());
-        linearLayoutCard10.addView(this.rootStatus);
         LinearLayout linearLayout5 = new LinearLayout(this);
         linearLayout5.setOrientation(0);
         linearLayout5.setPadding(0, dp(10), 0, 0);
