@@ -107,6 +107,19 @@ final class ConfigIO {
         }
     }
 
+    /** 历史坏格式：写入时冒号被过滤，变成 0com.xxx，这里补回。 */
+    static String normalizeLockLine(String line) {
+        String s = line.trim();
+        int i = 0;
+        while (i < s.length() && Character.isDigit(s.charAt(i))) {
+            i++;
+        }
+        if (i > 0 && i < s.length() && s.charAt(i) != ':' && Character.isLetter(s.charAt(i))) {
+            return s.substring(0, i) + ":" + s.substring(i);
+        }
+        return s;
+    }
+
     static TreeSet<String> taskLocks() {
         TreeSet<String> treeSet = new TreeSet<>();
         RootShell.Out outRun = RootShell.run("nsenter -t 1 -m -- cat /data/data/com.android.launcher3/files/losenhance_task_locks.txt 2>/dev/null");
@@ -114,7 +127,7 @@ final class ConfigIO {
             for (String str : outRun.text.split("\n")) {
                 String strTrim = str.trim();
                 if (strTrim.length() > 0 && !strTrim.startsWith("#")) {
-                    treeSet.add(strTrim);
+                    treeSet.add(normalizeLockLine(strTrim));
                 }
             }
         }
@@ -177,7 +190,7 @@ final class ConfigIO {
         }
         StringBuilder sb2 = new StringBuilder(": > /data/data/com.android.launcher3/files/losenhance_task_locks.txt");
         for (String str : sb.toString().split("\n")) {
-            String strReplaceAll = str.replaceAll("[^A-Za-z0-9._]", "");
+            String strReplaceAll = str.replaceAll("[^A-Za-z0-9._:]", "");
             if (strReplaceAll.length() > 0) {
                 sb2.append(" && echo ").append(strReplaceAll).append(" >> ").append(LOCK_FILE);
             }

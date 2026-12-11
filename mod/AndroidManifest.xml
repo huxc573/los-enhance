@@ -25,6 +25,11 @@
 
         <!-- 设置界面（抽屉入口） -->
         <activity
+            android:name=".LockListActivity"
+            android:label="锁定名单"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:exported="false" />
+        <activity
             android:name=".SettingsActivity"
             android:label="LOS Enhance"
             android:icon="@0x7f020002"

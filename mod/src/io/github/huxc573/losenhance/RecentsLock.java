@@ -1710,7 +1710,7 @@ public final class RecentsLock {
         List<ActivityManager.RecentTaskInfo> listRecentTasks = recentTasks();
         for (int i : iArrTaskIdsOf) {
             String strMatchTaskId = matchTaskId(listRecentTasks, i);
-            if (strMatchTaskId != null && set.contains(strMatchTaskId)) {
+            if (strMatchTaskId != null && hit(set, strMatchTaskId)) {
                 return strMatchTaskId;
             }
         }
@@ -1995,7 +1995,7 @@ public final class RecentsLock {
         int i2 = 0;
         for (ActivityManager.RecentTaskInfo recentTaskInfo : listRecentTasks) {
             String strPkgOf = pkgOf(recentTaskInfo);
-            if (strPkgOf != null && setSnapshot.contains(strPkgOf)) {
+            if (strPkgOf != null && hit(setSnapshot, strPkgOf)) {
                 i2++;
             } else {
                 try {
@@ -2236,6 +2236,28 @@ public final class RecentsLock {
         return new HashSet(sLocks);
     }
 
+    /** 名单里可能是 "0:pkg" 或旧格式 "pkg"，两者都算命中。 */
+    private static boolean hit(Set<String> set, String pkg) {
+        if (set.contains(pkg)) {
+            return true;
+        }
+        String suffix = ":" + pkg;
+        for (String key : set) {
+            if (key.endsWith(suffix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 精确到用户：命中 "uid:pkg" 或旧格式 "pkg"。 */
+    private static boolean hit(Set<String> set, String pkg, int userId) {
+        if (set.contains(pkg) || set.contains(userId + ":" + pkg)) {
+            return true;
+        }
+        return false;
+    }
+
     private static synchronized boolean isLocked(String str) {
         if (str == null) {
             return DEBUG_TREE;
@@ -2244,23 +2266,33 @@ public final class RecentsLock {
             return DEBUG_TREE;
         }
         loadLocks();
-        return sLocks.contains(str);
+        return hit(sLocks, str);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public static synchronized boolean toggleLock(String str) {
-        boolean z;
         loadLocks();
         Set<String> set = sLocks;
-        if (set.remove(str)) {
-            z = DEBUG_TREE;
+        boolean removed = set.remove(str);
+        if (!removed) {
+            String suffix = ":" + str;
+            for (String key : new java.util.ArrayList<>(set)) {
+                if (key.endsWith(suffix)) {
+                    set.remove(key);
+                    removed = true;
+                }
+            }
+        }
+        boolean locked;
+        if (removed) {
+            locked = false;
         } else {
             set.add(str);
-            z = true;
+            locked = true;
         }
         saveLocks();
-        applyBatteryUnrestricted(str, z);
-        return z;
+        applyBatteryUnrestricted(str, locked);
+        return locked;
     }
 
     private static Resources modResources(Context context) {
@@ -2431,7 +2463,7 @@ public final class RecentsLock {
             i = 0;
             for (ActivityManager.RecentTaskInfo recentTaskInfo : listRecentTasks) {
                 String strPkgOf = pkgOf(recentTaskInfo);
-                if (strPkgOf != null && setSnapshot.contains(strPkgOf)) {
+                if (strPkgOf != null && hit(setSnapshot, strPkgOf)) {
                     i++;
                 } else if (removeTaskById(recentTaskInfo.taskId)) {
                     i2++;
