@@ -4,9 +4,13 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -50,6 +54,16 @@ public class LockListActivity extends Activity {
     private final TreeSet<String> snapshot = new TreeSet<>();
     private CheckBox lockedFirst;
     private CheckBox onlyLauncher;
+    private static final String UI_PREFS = "locklist_ui";
+    private boolean uiLockedFirst = true;
+    private boolean uiOnlyLauncher = true;
+
+    private static final String K_USER = "ui_user";
+    private static final String K_TYPE = "ui_type";
+    private static final String K_SORT = "ui_sort";
+    private static final String K_ASC = "ui_asc";
+    private static final String K_LOCKED_FIRST = "ui_locked_first";
+    private static final String K_ONLY_LAUNCHER = "ui_only_launcher";
 
     private BaseAdapter adapter;
     private TextView title;
@@ -108,10 +122,8 @@ public class LockListActivity extends Activity {
     protected void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         AppPrefs.init(this);
+        restoreFilters();
         setContentView(buildUi());
-        typeSel.add(0);
-        typeSel.add(1);
-        sortKeys.add(0);
         new Thread(this::load, "lock-list-load").start();
     }
 
@@ -124,13 +136,17 @@ public class LockListActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(0);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(actionButton("返回", this::confirmExit));
+        head.addView(plainButton("返回", this::confirmExit));
         title = new TextView(this);
         title.setTextColor(TXT);
         title.setTextSize(16.0f);
-        title.setPadding(dp(8), 0, 0, 0);
+        title.setPadding(dp(10), 0, 0, 0);
         title.setText("锁定名单");
-        head.addView(title);
+        head.addView(title, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        head.addView(plainButton("重启桌面", () -> {
+            ConfigIO.restartLauncher();
+            Toast.makeText(this, "桌面已重启", 0).show();
+        }));
         root.addView(head);
 
         HorizontalScrollView bar = new HorizontalScrollView(this);
@@ -138,10 +154,10 @@ public class LockListActivity extends Activity {
         LinearLayout line = new LinearLayout(this);
         line.setOrientation(0);
         line.setPadding(0, dp(10), 0, 0);
-        userBtn = actionButton("用户：全部", this::pickUser);
-        typeBtn = actionButton("类型：全部", this::pickType);
-        sortBtn = actionButton("排序：应用名", this::pickSort);
-        dirBtn = actionButton("方向：正序", this::toggleDir);
+        userBtn = plainButton("用户：全部", this::pickUser);
+        typeBtn = plainButton("类型：全部", this::pickType);
+        sortBtn = plainButton("排序：应用名", this::pickSort);
+        dirBtn = plainButton("方向：正序", this::toggleDir);
         line.addView(userBtn);
         line.addView(typeBtn);
         line.addView(sortBtn);
@@ -155,8 +171,14 @@ public class LockListActivity extends Activity {
         search.setTextSize(14.0f);
         search.setTextColor(TXT);
         search.setHintTextColor(TXT_DIM);
-        search.setBackground(null);
-        search.setPadding(dp(6), dp(10), dp(6), dp(10));
+        GradientDrawable searchBg = new GradientDrawable();
+        searchBg.setColor(0xFF2A323D);
+        searchBg.setCornerRadius(dp(8));
+        search.setBackground(searchBg);
+        search.setPadding(dp(12), dp(8), dp(12), dp(8));
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(-1, -2);
+        searchParams.topMargin = dp(8);
+        search.setLayoutParams(searchParams);
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -175,8 +197,14 @@ public class LockListActivity extends Activity {
         root.addView(search);
 
         ListView listView = new ListView(this);
-        listView.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
-        listView.setDividerHeight(0);
+        LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(-1, 0, 1.0f);
+        listParams.topMargin = dp(6);
+        listView.setLayoutParams(listParams);
+        GradientDrawable rowDivider = new GradientDrawable();
+        rowDivider.setColor(0xFF20262E);
+        rowDivider.setSize(-1, dp(1));
+        listView.setDivider(rowDivider);
+        listView.setDividerHeight(dp(1));
         adapter = new BaseAdapter() {
             @Override
             public int getCount() {
@@ -198,18 +226,34 @@ public class LockListActivity extends Activity {
                 LinearLayout row = new LinearLayout(LockListActivity.this);
                 row.setOrientation(0);
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setPadding(0, dp(6), 0, dp(6));
+                row.setPadding(dp(4), dp(8), dp(4), dp(8));
                 LockRow item = shown.get(i);
                 CheckBox box = new CheckBox(LockListActivity.this);
                 box.setClickable(false);
                 box.setFocusable(false);
                 box.setChecked(isPicked(picked, item));
+                box.setButtonTintList(new ColorStateList(
+                        new int[][]{new int[]{android.R.attr.state_checked}, new int[0]},
+                        new int[]{ACCENT, TXT_DIM}));
                 row.addView(box);
-                TextView text = new TextView(LockListActivity.this);
-                text.setText("(" + item.userId + ")" + item.label + "\n" + item.pkg);
-                text.setTextSize(13.0f);
-                text.setTextColor(item.system ? 0xFFFF5252 : TXT);
-                row.addView(text, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                LinearLayout col = new LinearLayout(LockListActivity.this);
+                col.setOrientation(1);
+                col.setPadding(dp(4), 0, 0, 0);
+                TextView name = new TextView(LockListActivity.this);
+                name.setText("(" + item.userId + ") " + item.label);
+                name.setTextSize(14.0f);
+                name.setTextColor(item.system ? 0xFFFF5252 : TXT);
+                name.setSingleLine(true);
+                name.setEllipsize(TextUtils.TruncateAt.END);
+                col.addView(name);
+                TextView sub = new TextView(LockListActivity.this);
+                sub.setText(item.pkg);
+                sub.setTextSize(11.0f);
+                sub.setTextColor(TXT_DIM);
+                sub.setSingleLine(true);
+                sub.setEllipsize(TextUtils.TruncateAt.END);
+                col.addView(sub);
+                row.addView(col, new LinearLayout.LayoutParams(0, -2, 1.0f));
                 return row;
             }
         };
@@ -222,17 +266,50 @@ public class LockListActivity extends Activity {
         });
         root.addView(listView);
 
+        LinearLayout opts = new LinearLayout(this);
+        opts.setOrientation(0);
+        opts.setGravity(Gravity.CENTER_VERTICAL);
+        opts.setPadding(0, dp(12), 0, 0);
+        lockedFirst = new CheckBox(this);
+        lockedFirst.setText("已锁定在前");
+        lockedFirst.setTextColor(TXT);
+        lockedFirst.setTextSize(13.0f);
+        lockedFirst.setChecked(uiLockedFirst);
+        lockedFirst.setPadding(0, 0, dp(16), 0);
+        lockedFirst.setButtonTintList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[0]},
+                new int[]{ACCENT, TXT_DIM}));
+        lockedFirst.setOnCheckedChangeListener((b, checked) -> {
+            saveFilters();
+            refresh(true);
+        });
+        opts.addView(lockedFirst);
+        onlyLauncher = new CheckBox(this);
+        onlyLauncher.setText("仅有启动入口");
+        onlyLauncher.setTextColor(TXT);
+        onlyLauncher.setTextSize(13.0f);
+        onlyLauncher.setChecked(uiOnlyLauncher);
+        onlyLauncher.setButtonTintList(new ColorStateList(
+                new int[][]{new int[]{android.R.attr.state_checked}, new int[0]},
+                new int[]{ACCENT, TXT_DIM}));
+        onlyLauncher.setOnCheckedChangeListener((b, checked) -> {
+            saveFilters();
+            refresh(true);
+        });
+        opts.addView(onlyLauncher);
+        root.addView(opts);
+
         LinearLayout ops = new LinearLayout(this);
         ops.setOrientation(0);
         ops.setGravity(Gravity.CENTER_VERTICAL);
-        ops.setPadding(0, dp(8), 0, 0);
-        ops.addView(actionButton("全选", () -> {
+        ops.setPadding(0, dp(8), 0, dp(2));
+        ops.addView(plainButton("全选", () -> {
             for (LockRow row : shown) {
                 picked.add(row.userId + ":" + row.pkg);
             }
             refresh(false);
         }));
-        ops.addView(actionButton("反选", () -> {
+        ops.addView(plainButton("反选", () -> {
             for (LockRow row : shown) {
                 String key = row.userId + ":" + row.pkg;
                 if (!picked.remove(key) && !(row.userId == 0 && picked.remove(row.pkg))) {
@@ -241,37 +318,126 @@ public class LockListActivity extends Activity {
             }
             refresh(false);
         }));
-        ops.addView(actionButton("清空", () -> {
+        ops.addView(plainButton("清空", () -> {
             picked.clear();
             refresh(false);
         }));
+        View spacer = new View(this);
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1.0f));
+        ops.addView(spacer);
+        Button saveButton = actionButton("保存", this::save);
+        saveButton.setMinimumWidth(dp(96));
+        ops.addView(saveButton);
         root.addView(ops);
-
-        LinearLayout ops2 = new LinearLayout(this);
-        ops2.setOrientation(0);
-        ops2.setGravity(Gravity.CENTER_VERTICAL);
-        ops2.setPadding(0, dp(4), 0, 0);
-        lockedFirst = new CheckBox(this);
-        lockedFirst.setText("已锁定在前");
-        lockedFirst.setTextColor(TXT);
-        lockedFirst.setTextSize(13.0f);
-        lockedFirst.setChecked(true);
-        lockedFirst.setOnCheckedChangeListener((b, checked) -> refresh(true));
-        ops2.addView(lockedFirst);
-        onlyLauncher = new CheckBox(this);
-        onlyLauncher.setText("仅有启动入口");
-        onlyLauncher.setTextColor(TXT);
-        onlyLauncher.setTextSize(13.0f);
-        onlyLauncher.setChecked(true);
-        onlyLauncher.setOnCheckedChangeListener((b, checked) -> refresh(true));
-        ops2.addView(onlyLauncher);
-        ops2.addView(actionButton("保存", this::save));
-        ops2.addView(actionButton("重启桌面", () -> {
-            ConfigIO.restartLauncher();
-            Toast.makeText(this, "桌面已重启", 0).show();
-        }));
-        root.addView(ops2);
         return root;
+    }
+
+    private void restoreFilters() {
+        SharedPreferences pref = getSharedPreferences(UI_PREFS, 0);
+        typeSel.clear();
+        for (Integer v : parseInts(pref.getString(K_TYPE, "0,1"))) {
+            typeSel.add(v);
+        }
+        if (typeSel.isEmpty()) {
+            typeSel.add(0);
+            typeSel.add(1);
+        }
+        sortKeys.clear();
+        sortKeys.addAll(parseInts(pref.getString(K_SORT, "0")));
+        if (sortKeys.isEmpty()) {
+            sortKeys.add(0);
+        }
+        String asc = pref.getString(K_ASC, "");
+        if (asc != null && asc.length() > 0) {
+            String[] parts = asc.split(",");
+            for (int i = 0; i < ascBy.length && i < parts.length; i++) {
+                ascBy[i] = "1".equals(parts[i].trim());
+            }
+        }
+        userSel.clear();
+        userSel.addAll(parseInts(pref.getString(K_USER, "")));
+        uiLockedFirst = pref.getBoolean(K_LOCKED_FIRST, true);
+        uiOnlyLauncher = pref.getBoolean(K_ONLY_LAUNCHER, true);
+    }
+
+    private void saveFilters() {
+        StringBuilder user = new StringBuilder();
+        for (Integer id : userSel) {
+            if (user.length() > 0) {
+                user.append(',');
+            }
+            user.append(id);
+        }
+        StringBuilder type = new StringBuilder();
+        for (Integer v : typeSel) {
+            if (type.length() > 0) {
+                type.append(',');
+            }
+            type.append(v);
+        }
+        StringBuilder sort = new StringBuilder();
+        for (Integer v : sortKeys) {
+            if (sort.length() > 0) {
+                sort.append(',');
+            }
+            sort.append(v);
+        }
+        StringBuilder asc = new StringBuilder();
+        for (int i = 0; i < ascBy.length; i++) {
+            if (i > 0) {
+                asc.append(',');
+            }
+            asc.append(ascBy[i] ? '1' : '0');
+        }
+        getSharedPreferences(UI_PREFS, 0).edit()
+                .putString(K_USER, user.toString())
+                .putString(K_TYPE, type.toString())
+                .putString(K_SORT, sort.toString())
+                .putString(K_ASC, asc.toString())
+                .putBoolean(K_LOCKED_FIRST, lockedFirst != null && lockedFirst.isChecked())
+                .putBoolean(K_ONLY_LAUNCHER, onlyLauncher != null && onlyLauncher.isChecked())
+                .commit();
+    }
+
+    private static List<Integer> parseInts(String text) {
+        List<Integer> out = new ArrayList<>();
+        if (text == null) {
+            return out;
+        }
+        for (String piece : text.split(",")) {
+            String v = piece.trim();
+            if (v.length() == 0) {
+                continue;
+            }
+            try {
+                int n = Integer.parseInt(v);
+                if (!out.contains(n)) {
+                    out.add(n);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return out;
+    }
+
+    private String typeLabel() {
+        if (typeSel.size() >= 2) {
+            return "类型：全部";
+        }
+        if (typeSel.contains(0)) {
+            return "类型：用户应用";
+        }
+        if (typeSel.contains(1)) {
+            return "类型：系统应用";
+        }
+        return "类型：无";
+    }
+
+    private String dirLabel() {
+        if (sortKeys.isEmpty()) {
+            return "方向：正序";
+        }
+        return "方向：" + (ascBy[sortKeys.get(0)] ? "正序" : "倒序");
     }
 
     private void load() {
@@ -294,8 +460,18 @@ public class LockListActivity extends Activity {
                 }
             }
             Collections.sort(userIds);
-            userSel.clear();
-            userSel.addAll(userIds);
+            if (userSel.isEmpty()) {
+                userSel.addAll(userIds);
+            } else {
+                userSel.retainAll(userIds);
+                if (userSel.isEmpty()) {
+                    userSel.addAll(userIds);
+                }
+            }
+            userBtn.setText(userLabel(userIds));
+            typeBtn.setText(typeLabel());
+            sortBtn.setText(sortLabel());
+            dirBtn.setText(dirLabel());
             refresh();
         });
     }
@@ -427,6 +603,7 @@ public class LockListActivity extends Activity {
                         }
                     }
                     userBtn.setText(userLabel(ids));
+                    saveFilters();
                     refresh();
                 })
                 .setNegativeButton("取消", null)
@@ -465,15 +642,8 @@ public class LockListActivity extends Activity {
                     if (checked[1]) {
                         typeSel.add(1);
                     }
-                    if (typeSel.size() == 2) {
-                        typeBtn.setText("类型：全部");
-                    } else if (typeSel.contains(0)) {
-                        typeBtn.setText("类型：用户应用");
-                    } else if (typeSel.contains(1)) {
-                        typeBtn.setText("类型：系统应用");
-                    } else {
-                        typeBtn.setText("类型：无");
-                    }
+                    typeBtn.setText(typeLabel());
+                    saveFilters();
                     refresh();
                 })
                 .setNegativeButton("取消", null)
@@ -528,7 +698,8 @@ public class LockListActivity extends Activity {
                         sortKeys.add(0);
                     }
                     sortBtn.setText(sortLabel());
-                    dirBtn.setText("方向：" + (ascBy[sortKeys.get(0)] ? "正序" : "倒序"));
+                    dirBtn.setText(dirLabel());
+                    saveFilters();
                     refresh();
                 })
                 .setNegativeButton("取消", null)
@@ -548,7 +719,8 @@ public class LockListActivity extends Activity {
                 .setItems(names, (d, which) -> {
                     int key = sortKeys.get(which);
                     ascBy[key] = !ascBy[key];
-                    dirBtn.setText("方向：" + (ascBy[sortKeys.get(0)] ? "正序" : "倒序"));
+                    dirBtn.setText(dirLabel());
+                    saveFilters();
                     refresh();
                 })
                 .show();
@@ -629,12 +801,20 @@ public class LockListActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
+    /** 次按钮：深灰底，避免一屏全是蓝色块。 */
+    private Button plainButton(String text, Runnable runnable) {
+        Button button = actionButton(text, runnable);
+        Ui.paint(button, 0xFF2A323D);
+        button.setTextColor(TXT);
+        return button;
+    }
+
     private Button actionButton(String text, Runnable runnable) {
         Button button = new Button(this);
         button.setText(text);
         button.setTextColor(-16777216);
         Ui.paint(button, ACCENT);
-        Ui.compact(button, 12.0f, 64, 28);
+        Ui.compact(button, 13.0f, 72, 34);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, -2);
         params.rightMargin = dp(6);
         button.setLayoutParams(params);
