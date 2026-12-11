@@ -53,8 +53,7 @@ versionCode = MAJOR*10000 + MINOR*100 + PATCH
 2. 装真机验证（判定人：仓库所有者；判据：三个一键锁屏入口、文件夹网格、任务锁定、设置页均正常）。
 3. 验证通过：`CHANGELOG.md` 把 `[Unreleased]` 条目搬到新版本号下并补时间（`YYYY-MM-DD HH:MM`，本地时区，精确到分钟）→ 提交 → 打 tag → `gh release create`。
 4. 主仓 tag 为 `v<版本>`；Xposed-Modules-Repo 仓的 tag 按官方要求写成 `<versionCode>-<versionName>`。
-5. Release 正文从 CHANGELOG 生成，两者保持一致：`python tools/mk_release_notes.py <版本> -o build/release-<版本>.md`，安装步骤模板在 `docs/release-template.md`。
-6. CHANGELOG 面向用户：只写看得见的变化（功能、行为、修复后的现象）。文件路径、类名、内部文档、调试记录一律不写，这些留在代码注释与开发文档里。
+5. Release 正文单独写，面向用户：只写能看见的变化与安装步骤，不写实现细节、调试过程、内部文档与机型。CHANGELOG 写给开发者与用户一起看，可以保留类名、文件路径、机制说明。安装步骤模板见 `docs/release-template.md`。
 
 **tag 与 release 只在第 3 步、验证通过之后做**，不出现在「出包」环节。
 
