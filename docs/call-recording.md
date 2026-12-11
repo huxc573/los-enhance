@@ -46,7 +46,7 @@
 ## 启用与验证
 
 - 作用域：`mod/META-INF/xposed/scope.list` 已含 `com.android.dialer`（`module.prop` 里 `staticScope=true`）。升级 APK 后需重启设备，LSPosed 才会重新读取作用域并重载新 dex。
-- 开关：设置页「通话 → 接通后自动录音」，默认关。改动后重启 `com.android.incallui`（`⋮` 菜单「保存并重启通话界面」，或重启设备）。
+- 开关：设置页「通话 → 接通后自动录音」，默认关。改动后重启 `com.android.incallui`（`⋮` 菜单「重启通话界面」（会先保存），或重启设备）。
 - 验证：LSPosed 日志里应出现 `hooking dialer, proc=com.android.dialer`（主进程）与 `call-record: hook ok: ...`；接通后出现 `已开始录音，号码尾号=xxxx`；文件出现在 `/sdcard/Recordings/Call recordings/`。
 
 ## 实测（2026-12-11 09:31，pstar / LOS 23.2）
