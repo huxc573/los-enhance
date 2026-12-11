@@ -199,25 +199,6 @@ public class SettingsActivity extends Activity {
         textView6.setPadding(0, dp(6), 0, 0);
         linearLayoutCard3.addView(textView6);
         linearLayout.addView(linearLayoutCard3);
-        linearLayout.addView(section("任务锁定名单"));
-        LinearLayout linearLayoutCard10 = card();
-        TextView textView18 = new TextView(this);
-        this.lockListStatus = textView18;
-        textView18.setTextColor(TXT);
-        textView18.setTextSize(15.0f);
-        this.lockListStatus.setText("名单由桌面进程单独保存。点「编辑名单」可搜索、多选、全选、反选后增删；改完重启桌面生效。");
-        linearLayoutCard10.addView(this.lockListStatus);
-        LinearLayout linearLayout5 = new LinearLayout(this);
-        linearLayout5.setOrientation(0);
-        linearLayout5.setPadding(0, dp(10), 0, 0);
-        linearLayout5.addView(actionButton("编辑名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.40
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.editLockList();
-            }
-        }));
-        linearLayoutCard10.addView(linearLayout5);
-        linearLayout.addView(linearLayoutCard10);
         linearLayout.addView(section("最近任务 · 底部操作栏"));
         LinearLayout linearLayoutCard4 = card();
         CheckBox checkBox4 = new CheckBox(this);
@@ -249,7 +230,7 @@ public class SettingsActivity extends Activity {
         this.clearAllLongPressCheck.setChecked(this.prefs.getBoolean(Config.KEY_CLEAR_ALL_LONGPRESS, false));
         linearLayoutCard4.addView(this.clearAllLongPressCheck);
         TextView textView7 = new TextView(this);
-        textView7.setText("「清除所有」在底部「屏幕截图」右边，清任务时保留锁定项。最后一项是长按（约 0.5 秒）入口：长按打开「正在运行的服务」，这次不清任务。");
+        textView7.setText("「清除所有」在底部「屏幕截图」右侧，清任务时保留锁定项；长按打开「正在运行的服务」。");
         textView7.setTextColor(TXT_DIM);
         textView7.setTextSize(12.0f);
         textView7.setPadding(0, dp(6), 0, 0);
@@ -359,12 +340,89 @@ public class SettingsActivity extends Activity {
         this.callRecordCheck.setChecked(this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false));
         linearLayoutCard9.addView(this.callRecordCheck);
         TextView textView17 = new TextView(this);
-        textView17.setText("用系统拨号器自带的通话录音（VOICE_CALL），不另抓音频、不加权限；文件在 /sdcard/Recordings/Call recordings/。视频通话、紧急呼叫不录。改完从右上角菜单重启通话界面。");
+        textView17.setText("用拨号器自带录音，不额外抓音频。视频通话、紧急呼叫不录。文件在 /sdcard/Recordings/Call recordings/。改完重启通话界面。");
         textView17.setTextColor(TXT_DIM);
         textView17.setTextSize(12.0f);
         textView17.setPadding(0, dp(6), 0, 0);
         linearLayoutCard9.addView(textView17);
+        LinearLayout linearLayout6 = new LinearLayout(this);
+        linearLayout6.setOrientation(0);
+        linearLayout6.setPadding(0, dp(10), 0, 0);
+        linearLayout6.addView(actionButton("打开录音文件夹", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.46
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.openRecordings();
+            }
+        }));
+        linearLayoutCard9.addView(linearLayout6);
         linearLayout.addView(linearLayoutCard9);
+        linearLayout.addView(section("任务锁定名单"));
+        LinearLayout linearLayoutCard10 = card();
+        TextView textView18 = new TextView(this);
+        this.lockListStatus = textView18;
+        textView18.setTextColor(TXT_DIM);
+        textView18.setTextSize(12.0f);
+        this.lockListStatus.setText("名单存在桌面进程。编辑名单：搜索、多选、全选、反选；检查名单：比对桌面实际名单与备份；从镜像恢复：名单被清空时写回备份。");
+        linearLayoutCard10.addView(this.lockListStatus);
+        LinearLayout linearLayout5 = new LinearLayout(this);
+        linearLayout5.setOrientation(0);
+        linearLayout5.setPadding(0, dp(10), 0, 0);
+        linearLayout5.addView(actionButton("编辑名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.40
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.editLockList();
+            }
+        }));
+        linearLayout5.addView(actionButton("检查名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.6
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.checkLocks();
+            }
+        }));
+        linearLayout5.addView(actionButton("从镜像恢复", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.7
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.restoreLocks();
+            }
+        }));
+        linearLayoutCard10.addView(linearLayout5);
+        TextView textView16 = new TextView(this);
+        this.lockStatus = textView16;
+        textView16.setTextColor(TXT_DIM);
+        this.lockStatus.setTextSize(12.0f);
+        this.lockStatus.setPadding(0, dp(6), 0, 0);
+        linearLayoutCard10.addView(this.lockStatus);
+        linearLayout.addView(linearLayoutCard10);
+        linearLayout.addView(section("配置备份"));
+        LinearLayout linearLayoutCard8 = card();
+        TextView textView14 = new TextView(this);
+        textView14.setText("导出 = 设置 + 锁定名单存成 JSON；导入 = 读回 JSON，完成后自动重启桌面。");
+        textView14.setTextColor(TXT_DIM);
+        textView14.setTextSize(12.0f);
+        linearLayoutCard8.addView(textView14);
+        LinearLayout linearLayout3 = new LinearLayout(this);
+        linearLayout3.setOrientation(0);
+        linearLayout3.setPadding(0, dp(10), 0, 0);
+        linearLayout3.addView(actionButton("导出配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.4
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.doExport();
+            }
+        }));
+        linearLayout3.addView(actionButton("导入配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.5
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.doImport();
+            }
+        }));
+        linearLayoutCard8.addView(linearLayout3);
+        TextView textView15 = new TextView(this);
+        this.backupStatus = textView15;
+        textView15.setTextColor(TXT_DIM);
+        this.backupStatus.setTextSize(12.0f);
+        this.backupStatus.setPadding(0, dp(8), 0, 0);
+        linearLayoutCard8.addView(this.backupStatus);
+        linearLayout.addView(linearLayoutCard8);
         Button button = new Button(this);
         button.setText("保存");
         button.setTextColor(-16777216);
@@ -402,58 +460,6 @@ public class SettingsActivity extends Activity {
         this.status.setPadding(0, dp(12), 0, 0);
         this.status.setText("当前保存值：列 " + this.prefs.getInt(Config.KEY_COLS, 3) + " / 行 " + this.prefs.getInt(Config.KEY_ROWS, 5) + " / 锁定 " + (this.prefs.getBoolean(Config.KEY_LOCK_ENABLED, true) ? "开" : "关") + " / 文件夹透明度 " + this.prefs.getInt(Config.KEY_FOLDER_BG_ALPHA, 0) + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false) ? "开" : "关"));
         linearLayout.addView(this.status);
-        linearLayout.addView(section("配置备份"));
-        LinearLayout linearLayoutCard8 = card();
-        TextView textView14 = new TextView(this);
-        textView14.setText("导出 = 把上面的设置 + 桌面那份锁定名单合成一个 JSON，存哪儿、叫什么名字都由你在系统文件选择器里挑；导入 = 选一个之前导出的 JSON 读回来，完成后自动重启桌面。");
-        textView14.setTextColor(TXT_DIM);
-        textView14.setTextSize(12.0f);
-        linearLayoutCard8.addView(textView14);
-        LinearLayout linearLayout3 = new LinearLayout(this);
-        linearLayout3.setOrientation(0);
-        linearLayout3.setPadding(0, dp(10), 0, 0);
-        linearLayout3.addView(actionButton("导出配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.4
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.doExport();
-            }
-        }));
-        linearLayout3.addView(actionButton("导入配置", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.5
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.doImport();
-            }
-        }));
-        linearLayoutCard8.addView(linearLayout3);
-        TextView textView15 = new TextView(this);
-        this.backupStatus = textView15;
-        textView15.setTextColor(TXT_DIM);
-        this.backupStatus.setTextSize(12.0f);
-        this.backupStatus.setPadding(0, dp(8), 0, 0);
-        linearLayoutCard8.addView(this.backupStatus);
-        LinearLayout linearLayout4 = new LinearLayout(this);
-        linearLayout4.setOrientation(0);
-        linearLayout4.setPadding(0, dp(12), 0, 0);
-        linearLayout4.addView(actionButton("检查锁定名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.6
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.checkLocks();
-            }
-        }));
-        linearLayout4.addView(actionButton("从镜像恢复", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.7
-            @Override // java.lang.Runnable
-            public void run() {
-                SettingsActivity.this.restoreLocks();
-            }
-        }));
-        linearLayoutCard8.addView(linearLayout4);
-        TextView textView16 = new TextView(this);
-        this.lockStatus = textView16;
-        textView16.setTextColor(TXT_DIM);
-        this.lockStatus.setTextSize(12.0f);
-        this.lockStatus.setPadding(0, dp(6), 0, 0);
-        linearLayoutCard8.addView(this.lockStatus);
-        linearLayout.addView(linearLayoutCard8);
         Ui.tintControls(scrollView);
         scrollView.setOnTouchListener(new View.OnTouchListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.13
             @Override // android.view.View.OnTouchListener
@@ -616,29 +622,20 @@ public class SettingsActivity extends Activity {
     public void showMoreMenu(View view) {
         PopupMenu popupMenu = new PopupMenu(this, view);
         popupMenu.getMenu().add("打开「正在运行的服务」（无需 root）");
-        popupMenu.getMenu().add("保存并重启桌面（需 root）");
-        popupMenu.getMenu().add("重启桌面（需 root）");
-        popupMenu.getMenu().add("保存并重启状态栏（需 root）");
-        popupMenu.getMenu().add("重启框架（system_server，需 root）");
-        popupMenu.getMenu().add("重启状态栏（需 root）");
-        popupMenu.getMenu().add("保存并重启通话界面（需 root）");
-        popupMenu.getMenu().add("打开通话录音文件夹");
+        popupMenu.getMenu().add("重启桌面（先保存，需 root）");
+        popupMenu.getMenu().add("重启状态栏（先保存，需 root）");
+        popupMenu.getMenu().add("重启通话界面（先保存，需 root）");
+        popupMenu.getMenu().add("重启框架＝软重启（先保存，需 root）");
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.14
             @Override // android.widget.PopupMenu.OnMenuItemClickListener
             public boolean onMenuItemClick(MenuItem menuItem) {
                 String string = menuItem.getTitle() == null ? "" : menuItem.getTitle().toString();
-                if (string.startsWith("保存")) {
-                    SettingsActivity.this.save();
-                }
-                if (string.contains("录音文件夹")) {
-                    SettingsActivity.this.openRecordings();
-                    return true;
-                }
                 if (string.contains("正在运行的服务")) {
                     String strOpen = RunningServices.open(SettingsActivity.this);
                     Toast.makeText(SettingsActivity.this, strOpen == null ? "已打开" : "打不开：" + strOpen, 1).show();
                     return true;
                 }
+                SettingsActivity.this.save();
                 if (string.contains("框架")) {
                     SettingsActivity.this.restartSystemServer();
                 } else if (string.contains("通话")) {
@@ -702,7 +699,7 @@ public class SettingsActivity extends Activity {
     public void confirmResetDefaults() {
         new AlertDialog.Builder(this)
                 .setTitle("恢复默认设置")
-                .setMessage("除任务锁定名单外，全部设置恢复默认值（含 5G 开关）；改完需重启对应进程才生效。")
+                .setMessage("除锁定名单外全部回默认：5G 开、自动录音关、长按「清除所有」进运行服务关，其余开。改完需重启对应进程。")
                 .setPositiveButton("恢复默认", new DialogInterface.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.47
                     @Override // android.content.DialogInterface.OnClickListener
                     public void onClick(DialogInterface dialogInterface, int i) {
@@ -800,6 +797,20 @@ public class SettingsActivity extends Activity {
             }
         }
         final TreeSet<String> picked = new TreeSet<>(current);
+        // 已在名单里的排前面，其余按名称
+        List<String> ordered = new ArrayList<>(allPkgs.size());
+        for (String pkg : allPkgs) {
+            if (picked.contains(pkg)) {
+                ordered.add(pkg);
+            }
+        }
+        for (String pkg : allPkgs) {
+            if (!picked.contains(pkg)) {
+                ordered.add(pkg);
+            }
+        }
+        allPkgs.clear();
+        allPkgs.addAll(ordered);
         final List<String> shown = new ArrayList<>(allPkgs);
 
         final Dialog dialog = new Dialog(this);
