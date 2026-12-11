@@ -54,7 +54,7 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 
 - 打开「LOS Enhance」进入设置页（副标题显示当前版本号），改完点底部「保存」，再从右上角 `⋮` 菜单重启对应进程（菜单项会先自动保存）；「重启框架」等于软重启，`system` 侧的改动也可直接重启设备。
 - 「通话」卡片里的「打开录音文件夹」直接跳到 `/sdcard/Recordings/Call recordings/`。
-- 通话自动录音默认关，打开后从 `⋮` 菜单「重启通话界面（先保存）」或重启设备生效；录音文件在 `/sdcard/Recordings/Call recordings/`。机制与国家白名单见 [docs/call-recording.md](docs/call-recording.md)。
+- 通话自动录音默认开，改完从 `⋮` 菜单「重启通话界面（先保存）」或重启设备生效；录音文件在 `/sdcard/Recordings/Call recordings/`。机制与国家白名单见 [docs/call-recording.md](docs/call-recording.md)。
 - 改快捷方式或图标后要清掉系统缓存的快捷方式记录，否则不生效：
 
 ```bash

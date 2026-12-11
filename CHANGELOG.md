@@ -9,19 +9,18 @@
 
 ### Added
 
-- 通话自动录音：接通后自动调用系统拨号器自带的通话录音（`CallRecorder` → `CallRecorderService`，音源 `VOICE_CALL`），视频通话与紧急呼叫跳过，同一通电话只触发一次；`CallRecorder.canRecordInCurrentCountry()` 在开关打开时强制为 true。设置页新增「通话」卡片，默认关。
-- 模块作用域新增 `com.android.dialer`，hook 只装在 `com.android.incallui` 进程。
-- 设置页 `⋮` 菜单新增「保存并重启通话界面（需 root）」。
-- 新增 `docs/call-recording.md`：ROM 自带录音的证据、上游触发条件、模块做法与边界。
-- 设置页：副标题显示版本号；新增「任务锁定名单」卡片（搜索、多选、全选、反选、清空，直接写桌面名单文件并同步镜像；「检查名单」比对桌面实际名单与镜像，「从镜像恢复」在名单丢失时写回），位置在「通话」与「配置备份」之间；新增「恢复默认（保留锁定名单）」，确认框列出各项默认值。
-- 设置页：「打开录音文件夹」按钮放进「通话」卡片；保存与恢复默认移到页面最底部（配置备份之后）；`⋮` 菜单去掉重复的「保存并重启 X / 重启 X」两套，各进程只留一条「重启 X（先保存）」，「重启框架」标注为软重启。
-- 通话卡片的录音落点说明由 `Music/Recordings/...` 更正为 `/sdcard/Recordings/Call recordings/`。
+- 通话自动录音：接通后自动开录，视频通话与紧急呼叫不录，同一通电话只触发一次；文件在 `/sdcard/Recordings/Call recordings/`，拨号器通话记录详情里可播放。默认开。
+- 设置页新增「通话」卡片：自动录音开关与「打开录音文件夹」按钮。
+- 设置页新增「任务锁定名单」卡片：搜索、多选、全选、反选，直接增删名单；「检查名单」比对桌面名单与备份，「从镜像恢复」在名单丢失时写回。
+- 设置页新增「恢复默认（保留锁定名单）」：5G 不关，其余全开。
+- 设置页副标题显示当前版本号。
+- 新增 `docs/call-recording.md`：原理、边界与验证步骤。
 
-### 验证
+### Changed
 
-- 装机（`pm install -r --user 0`）：`0.8.0-dev.5+bd473cc-dirty`、`versionCode=800`，仅 User 0。
-- 拨出 10010（1 号卡）接通瞬间自动开录；挂断后 MediaStore 落在 `Recordings/Call recordings/10010_261211_093116733.amr`，40188 B / 13.6 s，`is_pending=0`。
-- 反面结论：hook 只装 `com.android.incallui` 时三通电话全不触发——`InCallActivity` / `InCallServiceImpl` 跑在主进程 `com.android.dialer`，清单里只有 `CallRecorderService` 声明了 `android:process`。
+- 模块作用域新增拨号器（`com.android.dialer`）。
+- 设置页顺序：5G 网络 → 通话 → 任务锁定名单 → 配置备份 → 保存 / 恢复默认。
+- `⋮` 菜单合并重复项：每个进程只留一条「重启 X（先保存）」，新增「重启通话界面」，「重启框架」标注为软重启。
 
 ## [0.7.5] - 2026-12-10 20:34
 

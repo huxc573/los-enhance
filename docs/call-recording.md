@@ -41,12 +41,12 @@
 - 视频通话、紧急呼叫不录（与上游按钮条件对齐，紧急呼叫另有法律风险）。
 - `VOICE_CALL` 能否同时采到双方声音取决于机型音频 HAL，本机（moto edge 20 pro / pstar）尚未在真实通话中验证。
 - 事件（`CallButtonPresenter` / `CallList` / `DialerCall`）在主进程 `com.android.dialer`，录音服务在 `com.android.incallui`；两个进程都要装 hook，作用域必须包含 `com.android.dialer`，改作用域后要重启框架或设备。
-- 开关默认关。
+- 开关默认开。
 
 ## 启用与验证
 
 - 作用域：`mod/META-INF/xposed/scope.list` 已含 `com.android.dialer`（`module.prop` 里 `staticScope=true`）。升级 APK 后需重启设备，LSPosed 才会重新读取作用域并重载新 dex。
-- 开关：设置页「通话 → 接通后自动录音」，默认关。改动后重启 `com.android.incallui`（`⋮` 菜单「重启通话界面」（会先保存），或重启设备）。
+- 开关：设置页「通话 → 接通后自动录音」，默认开。改动后重启 `com.android.incallui`（`⋮` 菜单「重启通话界面」（会先保存），或重启设备）。
 - 验证：LSPosed 日志里应出现 `hooking dialer, proc=com.android.dialer`（主进程）与 `call-record: hook ok: ...`；接通后出现 `已开始录音，号码尾号=xxxx`；文件出现在 `/sdcard/Recordings/Call recordings/`。
 
 ## 实测（2026-12-11 09:31，pstar / LOS 23.2）

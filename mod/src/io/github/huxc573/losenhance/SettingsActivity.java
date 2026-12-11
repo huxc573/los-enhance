@@ -227,7 +227,7 @@ public class SettingsActivity extends Activity {
         checkBox7.setText("长按「清除所有」打开「正在运行的服务」");
         this.clearAllLongPressCheck.setTextColor(TXT);
         this.clearAllLongPressCheck.setTextSize(15.0f);
-        this.clearAllLongPressCheck.setChecked(this.prefs.getBoolean(Config.KEY_CLEAR_ALL_LONGPRESS, false));
+        this.clearAllLongPressCheck.setChecked(this.prefs.getBoolean(Config.KEY_CLEAR_ALL_LONGPRESS, true));
         linearLayoutCard4.addView(this.clearAllLongPressCheck);
         TextView textView7 = new TextView(this);
         textView7.setText("「清除所有」在底部「屏幕截图」右侧，清任务时保留锁定项；长按打开「正在运行的服务」。");
@@ -337,7 +337,7 @@ public class SettingsActivity extends Activity {
         checkBox14.setText("接通后自动录音");
         this.callRecordCheck.setTextColor(TXT);
         this.callRecordCheck.setTextSize(15.0f);
-        this.callRecordCheck.setChecked(this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false));
+        this.callRecordCheck.setChecked(this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, true));
         linearLayoutCard9.addView(this.callRecordCheck);
         TextView textView17 = new TextView(this);
         textView17.setText("用拨号器自带录音，不额外抓音频。视频通话、紧急呼叫不录。文件在 /sdcard/Recordings/Call recordings/。改完重启通话界面。");
@@ -392,6 +392,7 @@ public class SettingsActivity extends Activity {
         this.lockStatus.setTextSize(12.0f);
         this.lockStatus.setPadding(0, dp(6), 0, 0);
         linearLayoutCard10.addView(this.lockStatus);
+        this.lockStatus.setVisibility(8);
         linearLayout.addView(linearLayoutCard10);
         linearLayout.addView(section("配置备份"));
         LinearLayout linearLayoutCard8 = card();
@@ -422,6 +423,7 @@ public class SettingsActivity extends Activity {
         this.backupStatus.setTextSize(12.0f);
         this.backupStatus.setPadding(0, dp(8), 0, 0);
         linearLayoutCard8.addView(this.backupStatus);
+        this.backupStatus.setVisibility(8);
         linearLayout.addView(linearLayoutCard8);
         Button button = new Button(this);
         button.setText("保存");
@@ -458,7 +460,7 @@ public class SettingsActivity extends Activity {
         textView13.setTextColor(TXT_DIM);
         this.status.setTextSize(12.0f);
         this.status.setPadding(0, dp(12), 0, 0);
-        this.status.setText("当前保存值：列 " + this.prefs.getInt(Config.KEY_COLS, 3) + " / 行 " + this.prefs.getInt(Config.KEY_ROWS, 5) + " / 锁定 " + (this.prefs.getBoolean(Config.KEY_LOCK_ENABLED, true) ? "开" : "关") + " / 文件夹透明度 " + this.prefs.getInt(Config.KEY_FOLDER_BG_ALPHA, 0) + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false) ? "开" : "关"));
+        this.status.setText("当前保存值：列 " + this.prefs.getInt(Config.KEY_COLS, 3) + " / 行 " + this.prefs.getInt(Config.KEY_ROWS, 5) + " / 锁定 " + (this.prefs.getBoolean(Config.KEY_LOCK_ENABLED, true) ? "开" : "关") + " / 文件夹透明度 " + this.prefs.getInt(Config.KEY_FOLDER_BG_ALPHA, 0) + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, true) ? "开" : "关"));
         linearLayout.addView(this.status);
         Ui.tintControls(scrollView);
         scrollView.setOnTouchListener(new View.OnTouchListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.13
@@ -699,7 +701,7 @@ public class SettingsActivity extends Activity {
     public void confirmResetDefaults() {
         new AlertDialog.Builder(this)
                 .setTitle("恢复默认设置")
-                .setMessage("除锁定名单外全部回默认：5G 开、自动录音关、长按「清除所有」进运行服务关，其余开。改完需重启对应进程。")
+                .setMessage("除锁定名单外全部回默认：5G 不关（两个开关都不勾），其余全开。改完需重启对应进程。")
                 .setPositiveButton("恢复默认", new DialogInterface.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.47
                     @Override // android.content.DialogInterface.OnClickListener
                     public void onClick(DialogInterface dialogInterface, int i) {
@@ -1065,6 +1067,7 @@ public class SettingsActivity extends Activity {
             intent.putExtra("android.intent.extra.TITLE", ConfigIO.defaultExportName());
             startActivityForResult(intent, REQ_EXPORT);
         } catch (Throwable th) {
+            this.backupStatus.setVisibility(0);
             this.backupStatus.setText("打不开文件选择器：" + th);
         }
     }
@@ -1077,6 +1080,7 @@ public class SettingsActivity extends Activity {
             intent.setType("*/*");
             startActivityForResult(intent, REQ_IMPORT);
         } catch (Throwable th) {
+            this.backupStatus.setVisibility(0);
             this.backupStatus.setText("打不开文件选择器：" + th);
         }
     }
@@ -1096,6 +1100,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void doExportTo(final Uri uri) {
+        this.backupStatus.setVisibility(0);
         this.backupStatus.setText("正在导出…");
         new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.27
 
@@ -1110,6 +1115,7 @@ public class SettingsActivity extends Activity {
                         @Override // java.lang.Runnable
                         public void run() {
                             if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setVisibility(0);
                                 SettingsActivity.this.backupStatus.setText("已导出：" + strExportTo);
                                 Toast.makeText(SettingsActivity.this, "已导出：" + strExportTo, 1).show();
                             }
@@ -1122,6 +1128,7 @@ public class SettingsActivity extends Activity {
                         @Override // java.lang.Runnable
                         public void run() {
                             if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setVisibility(0);
                                 SettingsActivity.this.backupStatus.setText("导出失败：" + th);
                             }
                         }
@@ -1132,6 +1139,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void doImportFrom(final Uri uri) {
+        this.backupStatus.setVisibility(0);
         this.backupStatus.setText("正在导入…");
         new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.28
 
@@ -1147,6 +1155,7 @@ public class SettingsActivity extends Activity {
                         @Override // java.lang.Runnable
                         public void run() {
                             if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setVisibility(0);
                                 SettingsActivity.this.backupStatus.setText("已导入 " + iImportFrom + " 项（含锁定名单），桌面已重启");
                                 Toast.makeText(SettingsActivity.this, "导入完成：" + iImportFrom + " 项", 1).show();
                                 SettingsActivity.this.recreate();
@@ -1160,6 +1169,7 @@ public class SettingsActivity extends Activity {
                         @Override // java.lang.Runnable
                         public void run() {
                             if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.backupStatus.setVisibility(0);
                                 SettingsActivity.this.backupStatus.setText("导入失败：" + th);
                             }
                         }
@@ -1171,6 +1181,7 @@ public class SettingsActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void checkLocks() {
+        this.lockStatus.setVisibility(0);
         this.lockStatus.setText("正在读锁定名单…");
         new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.29
             @Override // java.lang.Runnable
@@ -1195,6 +1206,7 @@ public class SettingsActivity extends Activity {
                         } else {
                             str = "";
                         }
+                        SettingsActivity.this.lockStatus.setVisibility(0);
                         SettingsActivity.this.lockStatus.setText("锁定名单：现在 " + treeSetTaskLocks.size() + " 个，镜像 " + Math.max(length, treeSetTaskLocks.size()) + " 个" + str);
                     }
                 });
@@ -1214,6 +1226,7 @@ public class SettingsActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void restoreLocks() {
+        this.lockStatus.setVisibility(0);
         this.lockStatus.setText("正在从镜像恢复锁定名单…");
         new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.30
             @Override // java.lang.Runnable
@@ -1239,6 +1252,7 @@ public class SettingsActivity extends Activity {
                         @Override // java.lang.Runnable
                         public void run() {
                             if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.lockStatus.setVisibility(0);
                                 SettingsActivity.this.lockStatus.setText("已从镜像恢复 " + arrayList.size() + " 个，桌面已重启");
                             }
                         }
@@ -1250,6 +1264,7 @@ public class SettingsActivity extends Activity {
                         @Override // java.lang.Runnable
                         public void run() {
                             if (!SettingsActivity.this.isFinishing()) {
+                                SettingsActivity.this.lockStatus.setVisibility(0);
                                 SettingsActivity.this.lockStatus.setText("恢复失败：" + th);
                             }
                         }

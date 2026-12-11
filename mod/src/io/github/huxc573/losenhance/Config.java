@@ -44,9 +44,9 @@ public final class Config {
     private static boolean sRenameShot = true;
     private static boolean sThreeFinger = true;
     private static boolean sThreeFingerSwallow = true;
-    private static boolean sClearAllLongPress = false;
+    private static boolean sClearAllLongPress = true;
     private static boolean sLockBadge = true;
-    private static boolean sCallRecordAuto = false;
+    private static boolean sCallRecordAuto = true;
     private static final Boolean[] s5gOff = new Boolean[4];
     private static String sInfo = "default";
 
@@ -71,9 +71,9 @@ public final class Config {
             sRenameShot = remotePreferences.getBoolean(KEY_RENAME_SHOT, true);
             sThreeFinger = remotePreferences.getBoolean(KEY_THREE_FINGER, true);
             sThreeFingerSwallow = remotePreferences.getBoolean(KEY_THREE_FINGER_SWALLOW, true);
-            sClearAllLongPress = remotePreferences.getBoolean(KEY_CLEAR_ALL_LONGPRESS, false);
+            sClearAllLongPress = remotePreferences.getBoolean(KEY_CLEAR_ALL_LONGPRESS, true);
             sLockBadge = remotePreferences.getBoolean(KEY_LOCK_BADGE, true);
-            sCallRecordAuto = remotePreferences.getBoolean(KEY_CALL_RECORD_AUTO, false);
+            sCallRecordAuto = remotePreferences.getBoolean(KEY_CALL_RECORD_AUTO, true);
             Map<String, ?> all = remotePreferences.getAll();
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < 4; i++) {
@@ -103,9 +103,9 @@ public final class Config {
             sRenameShot = true;
             sThreeFinger = true;
             sThreeFingerSwallow = true;
-            sClearAllLongPress = false;
+            sClearAllLongPress = true;
             sLockBadge = true;
-            sCallRecordAuto = false;
+            sCallRecordAuto = true;
             Arrays.fill(s5gOff, (Object) null);
             sInfo = "reload failed, using defaults: " + th;
         }
