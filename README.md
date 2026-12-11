@@ -12,7 +12,7 @@ LineageOS 桌面（Launcher3 / Quickstep）增强模块：文件夹网格自定�
 | 包名 | `io.github.huxc573.losenhance` |
 | 框架 | LSPosed，libxposed API 102 |
 | 系统 | LineageOS（自带 Launcher3 / Quickstep），Android 11+（minSdk 30） |
-| 权限 | `QUERY_ALL_PACKAGES`；配置备份与重启桌面需要 root（`su`） |
+| 权限 | `QUERY_ALL_PACKAGES`；配置备份与重启桌面需要 root（`su`）；未授权 root 时名单仍可保存，重启桌面后生效 |
 | 许可 | [MIT](LICENSE) |
 | 版本 | 0.8.0（[SemVer](https://semver.org/lang/zh-CN/)） |
 | 依赖 | 无第三方运行时依赖，不联网 |

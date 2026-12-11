@@ -2180,11 +2180,13 @@ public final class RecentsLock {
                 log("lock file none: " + fileLockFile);
             }
             Set<String> set = sLocks;
-            if (set.isEmpty()) {
-                Set<String> setLocksFromMirror = locksFromMirror();
-                if (!setLocksFromMirror.isEmpty()) {
+            // 名单在模块配置里也存一份（设置页编辑不依赖 root），以它为准同步到文件
+            Set<String> setLocksFromMirror = locksFromMirror();
+            if (!setLocksFromMirror.isEmpty()) {
+                if (!setLocksFromMirror.equals(new HashSet<>(set))) {
+                    set.clear();
                     set.addAll(setLocksFromMirror);
-                    log("locks restored from config mirror (" + set.size() + ")");
+                    log("locks synced from config mirror (" + set.size() + ")");
                     writeLocksFileOnly();
                 }
             }

@@ -2,10 +2,12 @@ package io.github.huxc573.losenhance;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -55,6 +57,9 @@ public class LockListActivity extends Activity {
     private CheckBox lockedFirst;
     private CheckBox onlyLauncher;
     private static final String UI_PREFS = "locklist_ui";
+    private static final String LOCK_MIRROR_KEY = "locklist_mirror";
+    private boolean rootOk = true;
+    private TextView rootHint;
     private boolean uiLockedFirst = true;
     private boolean uiOnlyLauncher = true;
 
@@ -148,6 +153,14 @@ public class LockListActivity extends Activity {
             Toast.makeText(this, "桌面已重启", 0).show();
         }));
         root.addView(head);
+
+        rootHint = new TextView(this);
+        rootHint.setTextColor(0xFFFF8A65);
+        rootHint.setTextSize(12.5f);
+        rootHint.setPadding(0, dp(8), 0, 0);
+        rootHint.setText("未取得 root：只列本用户应用；保存仍生效，重启桌面后应用。");
+        rootHint.setVisibility(View.GONE);
+        root.addView(rootHint);
 
         HorizontalScrollView bar = new HorizontalScrollView(this);
         bar.setHorizontalScrollBarEnabled(false);
@@ -441,8 +454,17 @@ public class LockListActivity extends Activity {
     }
 
     private void load() {
-        final TreeSet<String> current = ConfigIO.taskLocks();
+        runOnUiThread(() -> {
+            if (title != null) {
+                title.setText("锁定名单 · 读取中…");
+            }
+        });
         final List<LockRow> all = loadAllApps();
+        TreeSet<String> fromFile = ConfigIO.taskLocks();
+        if (fromFile.isEmpty() && !rootOk) {
+            fromFile = mirrorLocks();
+        }
+        final TreeSet<String> current = fromFile;
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -467,6 +489,9 @@ public class LockListActivity extends Activity {
                 if (userSel.isEmpty()) {
                     userSel.addAll(userIds);
                 }
+            }
+            if (rootHint != null) {
+                rootHint.setVisibility(rootOk ? View.GONE : View.VISIBLE);
             }
             userBtn.setText(userLabel(userIds));
             typeBtn.setText(typeLabel());
@@ -534,17 +559,22 @@ public class LockListActivity extends Activity {
 
     private void save() {
         final TreeSet<String> out = normalize(picked);
+        StringBuilder sb = new StringBuilder();
+        for (String key : out) {
+            sb.append(key).append('\n');
+        }
+        // 模块配置这一份不依赖 root，桌面进程通过 LSPosed 能读到
+        getSharedPreferences(Config.PREFS_NAME, 0).edit()
+                .putString(LOCK_MIRROR_KEY, sb.toString()).commit();
+        final boolean canWriteFile = rootOk;
         new Thread(() -> {
             String error = null;
-            try {
-                ConfigIO.writeTaskLocks(out);
-                StringBuilder sb = new StringBuilder();
-                for (String key : out) {
-                    sb.append(key).append('\n');
+            if (canWriteFile) {
+                try {
+                    ConfigIO.writeTaskLocks(out);
+                } catch (Throwable th) {
+                    error = String.valueOf(th);
                 }
-                AppPrefs.get(this).edit().putString("locklist_mirror", sb.toString()).commit();
-            } catch (Throwable th) {
-                error = String.valueOf(th);
             }
             final String errorText = error;
             runOnUiThread(() -> {
@@ -555,8 +585,15 @@ public class LockListActivity extends Activity {
                     snapshot.clear();
                     snapshot.addAll(out);
                 }
-                Toast.makeText(this, errorText == null ? "已保存 " + out.size() + " 项" : "写名单失败：" + errorText,
-                        errorText == null ? 0 : 1).show();
+                String tip;
+                if (errorText != null) {
+                    tip = "已保存 " + out.size() + " 项，桌面文件写入失败，重启桌面后仍会生效";
+                } else if (!canWriteFile) {
+                    tip = "已保存 " + out.size() + " 项，重启桌面后生效";
+                } else {
+                    tip = "已保存 " + out.size() + " 项";
+                }
+                Toast.makeText(this, tip, errorText == null ? 0 : 1).show();
             });
         }, "lock-list-write").start();
     }
@@ -726,6 +763,48 @@ public class LockListActivity extends Activity {
                 .show();
     }
 
+    /** 无 root 时的降级：只列当前用户的应用。 */
+    private List<LockRow> localApps() {
+        List<LockRow> list = new ArrayList<>();
+        PackageManager pm = getPackageManager();
+        Set<String> launchable = new HashSet<>();
+        try {
+            Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            for (ResolveInfo ri : pm.queryIntentActivities(intent, 0)) {
+                if (ri.activityInfo != null) {
+                    launchable.add(ri.activityInfo.packageName);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                CharSequence label = ai.loadLabel(pm);
+                list.add(new LockRow(0, ai.packageName,
+                        label == null ? ai.packageName : label.toString(),
+                        (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0, 0L,
+                        launchable.contains(ai.packageName)));
+            }
+        } catch (Throwable ignored) {
+        }
+        return list;
+    }
+
+    /** 名单在模块配置里的副本，桌面进程通过 LSPosed 读同一份，不需要 root。 */
+    private TreeSet<String> mirrorLocks() {
+        TreeSet<String> out = new TreeSet<>();
+        String text = getSharedPreferences(Config.PREFS_NAME, 0).getString(LOCK_MIRROR_KEY, "");
+        if (text != null) {
+            for (String line : text.split("\n")) {
+                String v = line.trim();
+                if (v.length() > 0) {
+                    out.add(v);
+                }
+            }
+        }
+        return out;
+    }
+
     private List<LockRow> loadAllApps() {
         String script = "for u in $(pm list users | sed -n 's/.*UserInfo{\\([0-9]*\\):.*/\\1/p'); do "
                 + "echo \"@@\"$u; "
@@ -736,6 +815,11 @@ public class LockListActivity extends Activity {
                 + "| grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' | cut -d/ -f1 | sed 's/^/L /'; "
                 + "done";
         RootShell.Out out = RootShell.run(script);
+        if (out == null || out.text == null || out.text.indexOf("@@") < 0) {
+            rootOk = false;
+            return localApps();
+        }
+        rootOk = true;
         Map<Integer, List<String>> pkgsOf = new LinkedHashMap<>();
         Map<Integer, Set<String>> sysOf = new HashMap<>();
         Map<Integer, Set<String>> launchOf = new HashMap<>();
