@@ -13,6 +13,8 @@
 - 模块作用域新增 `com.android.dialer`，hook 只装在 `com.android.incallui` 进程。
 - 设置页 `⋮` 菜单新增「保存并重启通话界面（需 root）」。
 - 新增 `docs/call-recording.md`：ROM 自带录音的证据、上游触发条件、模块做法与边界。
+- 设置页：副标题显示版本号；新增「任务锁定名单」卡片（搜索、多选、全选、反选、清空，直接写桌面名单文件并同步镜像）；新增「恢复默认（保留锁定名单）」按钮；`⋮` 菜单新增「打开通话录音文件夹」。
+- 通话卡片的录音落点说明由 `Music/Recordings/...` 更正为 `/sdcard/Recordings/Call recordings/`。
 
 ### 验证
 

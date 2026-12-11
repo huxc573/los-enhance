@@ -1,24 +1,34 @@
 package io.github.huxc573.losenhance;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.DialogInterface;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.view.MenuItem;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -26,8 +36,13 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /* JADX INFO: loaded from: classes.dex */
@@ -50,6 +65,7 @@ public class SettingsActivity extends Activity {
     private CheckBox fullShotCheck;
     private CheckBox lockBadgeCheck;
     private CheckBox lockCheck;
+    private TextView lockListStatus;
     private TextView lockStatus;
     private CheckBox lockUnresCheck;
     private CheckBox menuLockCheck;
@@ -128,7 +144,7 @@ public class SettingsActivity extends Activity {
         linearLayout2.addView(textView2);
         linearLayout.addView(linearLayout2);
         TextView textView3 = new TextView(this);
-        textView3.setText("桌面增强 · 改完从右上角菜单重启对应进程");
+        textView3.setText("桌面增强 · v" + appVersion() + " · 改完从右上角菜单重启对应进程");
         textView3.setTextColor(TXT_DIM);
         textView3.setTextSize(12.0f);
         linearLayout.addView(textView3);
@@ -183,6 +199,25 @@ public class SettingsActivity extends Activity {
         textView6.setPadding(0, dp(6), 0, 0);
         linearLayoutCard3.addView(textView6);
         linearLayout.addView(linearLayoutCard3);
+        linearLayout.addView(section("任务锁定名单"));
+        LinearLayout linearLayoutCard10 = card();
+        TextView textView18 = new TextView(this);
+        this.lockListStatus = textView18;
+        textView18.setTextColor(TXT);
+        textView18.setTextSize(15.0f);
+        this.lockListStatus.setText("名单由桌面进程单独保存。点「编辑名单」可搜索、多选、全选、反选后增删；改完重启桌面生效。");
+        linearLayoutCard10.addView(this.lockListStatus);
+        LinearLayout linearLayout5 = new LinearLayout(this);
+        linearLayout5.setOrientation(0);
+        linearLayout5.setPadding(0, dp(10), 0, 0);
+        linearLayout5.addView(actionButton("编辑名单", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.40
+            @Override // java.lang.Runnable
+            public void run() {
+                SettingsActivity.this.editLockList();
+            }
+        }));
+        linearLayoutCard10.addView(linearLayout5);
+        linearLayout.addView(linearLayoutCard10);
         linearLayout.addView(section("最近任务 · 底部操作栏"));
         LinearLayout linearLayoutCard4 = card();
         CheckBox checkBox4 = new CheckBox(this);
@@ -324,7 +359,7 @@ public class SettingsActivity extends Activity {
         this.callRecordCheck.setChecked(this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, false));
         linearLayoutCard9.addView(this.callRecordCheck);
         TextView textView17 = new TextView(this);
-        textView17.setText("用系统拨号器自带的通话录音（VOICE_CALL），不另抓音频、不加权限；文件在 Music/Recordings/Call recordings。视频通话、紧急呼叫不录。改完从右上角菜单重启通话界面。");
+        textView17.setText("用系统拨号器自带的通话录音（VOICE_CALL），不另抓音频、不加权限；文件在 /sdcard/Recordings/Call recordings/。视频通话、紧急呼叫不录。改完从右上角菜单重启通话界面。");
         textView17.setTextColor(TXT_DIM);
         textView17.setTextSize(12.0f);
         textView17.setPadding(0, dp(6), 0, 0);
@@ -345,6 +380,21 @@ public class SettingsActivity extends Activity {
             }
         });
         linearLayout.addView(button);
+        Button resetButton = new Button(this);
+        resetButton.setText("恢复默认（保留锁定名单）");
+        resetButton.setTextColor(TXT);
+        Ui.paint(resetButton, CARD);
+        Ui.compact(resetButton, 13.0f, 52, 34);
+        LinearLayout.LayoutParams resetParams = new LinearLayout.LayoutParams(-1, -2);
+        resetParams.topMargin = dp(8);
+        resetButton.setLayoutParams(resetParams);
+        resetButton.setOnClickListener(new View.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.46
+            @Override // android.view.View.OnClickListener
+            public void onClick(View view) {
+                SettingsActivity.this.confirmResetDefaults();
+            }
+        });
+        linearLayout.addView(resetButton);
         TextView textView13 = new TextView(this);
         this.status = textView13;
         textView13.setTextColor(TXT_DIM);
@@ -572,12 +622,17 @@ public class SettingsActivity extends Activity {
         popupMenu.getMenu().add("重启框架（system_server，需 root）");
         popupMenu.getMenu().add("重启状态栏（需 root）");
         popupMenu.getMenu().add("保存并重启通话界面（需 root）");
+        popupMenu.getMenu().add("打开通话录音文件夹");
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.14
             @Override // android.widget.PopupMenu.OnMenuItemClickListener
             public boolean onMenuItemClick(MenuItem menuItem) {
                 String string = menuItem.getTitle() == null ? "" : menuItem.getTitle().toString();
                 if (string.startsWith("保存")) {
                     SettingsActivity.this.save();
+                }
+                if (string.contains("录音文件夹")) {
+                    SettingsActivity.this.openRecordings();
+                    return true;
                 }
                 if (string.contains("正在运行的服务")) {
                     String strOpen = RunningServices.open(SettingsActivity.this);
@@ -617,6 +672,352 @@ public class SettingsActivity extends Activity {
         } catch (Throwable th) {
             ALog.log("restartSystemServer 失败: " + th);
         }
+    }
+
+    private String appVersion() {
+        try {
+            String versionName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return versionName == null ? "?" : versionName;
+        } catch (Throwable th) {
+            return "?";
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void openRecordings() {
+        try {
+            Uri dir = DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents", "primary:Recordings/Call recordings");
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(dir, DocumentsContract.Document.MIME_TYPE_DIR);
+            intent.setPackage("com.android.documentsui");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(intent);
+        } catch (Throwable th) {
+            Toast.makeText(this, "打不开文件管理器：" + th, 1).show();
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void confirmResetDefaults() {
+        new AlertDialog.Builder(this)
+                .setTitle("恢复默认设置")
+                .setMessage("除任务锁定名单外，全部设置恢复默认值（含 5G 开关）；改完需重启对应进程才生效。")
+                .setPositiveButton("恢复默认", new DialogInterface.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.47
+                    @Override // android.content.DialogInterface.OnClickListener
+                    public void onClick(DialogInterface dialogInterface, int i) {
+                        SettingsActivity.this.resetDefaults();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void resetDefaults() {
+        String mirror = this.prefs.getString(LOCK_MIRROR, null);
+        SharedPreferences.Editor editor = this.prefs.edit();
+        editor.clear();
+        if (mirror != null) {
+            editor.putString(LOCK_MIRROR, mirror);
+        }
+        boolean ok = editor.commit();
+        ALog.log("恢复默认设置 commit=" + ok + " -> " + this.prefs.getAll());
+        if (ok) {
+            applyLockEntries(true, true);
+        }
+        Toast.makeText(this, ok ? "已恢复默认，锁定名单保留" : "恢复失败", ok ? 0 : 1).show();
+        recreate();
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void editLockList() {
+        Toast.makeText(this, "正在读取锁定名单…", 0).show();
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.41
+            @Override // java.lang.Runnable
+            public void run() {
+                final TreeSet<String> current = ConfigIO.taskLocks();
+                final LinkedHashMap<String, String> apps = launcherApps();
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.41.1
+                    @Override // java.lang.Runnable
+                    public void run() {
+                        if (SettingsActivity.this.isFinishing() || SettingsActivity.this.isDestroyed()) {
+                            return;
+                        }
+                        SettingsActivity.this.showLockDialog(current, apps);
+                    }
+                });
+            }
+        }, "lock-list-read").start();
+    }
+
+    private LinkedHashMap<String, String> launcherApps() {
+        LinkedHashMap<String, String> result = new LinkedHashMap<>();
+        try {
+            PackageManager packageManager = getPackageManager();
+            Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> list = packageManager.queryIntentActivities(intent, 0);
+            Map<String, String> byPkg = new TreeMap<>();
+            for (ResolveInfo resolveInfo : list) {
+                if (resolveInfo.activityInfo == null) {
+                    continue;
+                }
+                String pkg = resolveInfo.activityInfo.packageName;
+                if (pkg == null || pkg.equals(getPackageName()) || byPkg.containsKey(pkg)) {
+                    continue;
+                }
+                CharSequence label = resolveInfo.loadLabel(packageManager);
+                byPkg.put(pkg, label == null ? pkg : label.toString());
+            }
+            List<Map.Entry<String, String>> entries = new ArrayList<>(byPkg.entrySet());
+            Collections.sort(entries, new Comparator<Map.Entry<String, String>>() { // from class: io.github.huxc573.losenhance.SettingsActivity.42
+                @Override // java.util.Comparator
+                public int compare(Map.Entry<String, String> entry, Map.Entry<String, String> entry2) {
+                    return String.valueOf(entry.getValue()).compareToIgnoreCase(String.valueOf(entry2.getValue()));
+                }
+            });
+            for (Map.Entry<String, String> entry : entries) {
+                result.put(entry.getKey(), entry.getValue());
+            }
+        } catch (Throwable th) {
+            ALog.log("launcherApps 失败: " + th);
+        }
+        return result;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void showLockDialog(TreeSet<String> current, LinkedHashMap<String, String> apps) {
+        final List<String> allPkgs = new ArrayList<>();
+        final Map<String, String> labelByPkg = new HashMap<>();
+        for (Map.Entry<String, String> entry : apps.entrySet()) {
+            allPkgs.add(entry.getKey());
+            labelByPkg.put(entry.getKey(), entry.getValue());
+        }
+        for (String locked : current) {
+            if (!labelByPkg.containsKey(locked)) {
+                allPkgs.add(locked);
+                labelByPkg.put(locked, locked + "（无启动入口）");
+            }
+        }
+        final TreeSet<String> picked = new TreeSet<>(current);
+        final List<String> shown = new ArrayList<>(allPkgs);
+
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(1);
+        root.setBackgroundColor(CARD);
+        int pad = dp(16);
+        root.setPadding(pad, pad, pad, pad);
+
+        TextView title = new TextView(this);
+        title.setText("锁定名单 · 已选 " + picked.size() + " / " + allPkgs.size());
+        title.setTextColor(TXT);
+        title.setTextSize(16.0f);
+        root.addView(title);
+
+        final EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setHint("搜索应用名或包名");
+        search.setTextSize(14.0f);
+        search.setTextColor(TXT);
+        search.setHintTextColor(TXT_DIM);
+        root.addView(search);
+
+        final ListView listView = new ListView(this);
+        listView.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(360)));
+        listView.setDividerHeight(0);
+        final BaseAdapter adapter = new BaseAdapter() { // from class: io.github.huxc573.losenhance.SettingsActivity.48
+            @Override // android.widget.Adapter
+            public int getCount() {
+                return shown.size();
+            }
+
+            @Override // android.widget.Adapter
+            public Object getItem(int i) {
+                return shown.get(i);
+            }
+
+            @Override // android.widget.Adapter
+            public long getItemId(int i) {
+                return i;
+            }
+
+            @Override // android.widget.Adapter
+            public View getView(int i, View view, ViewGroup viewGroup) {
+                LinearLayout row = new LinearLayout(SettingsActivity.this);
+                row.setOrientation(0);
+                row.setGravity(16);
+                row.setPadding(0, dp(8), 0, dp(8));
+                String pkg = shown.get(i);
+                CheckBox box = new CheckBox(SettingsActivity.this);
+                box.setClickable(false);
+                box.setFocusable(false);
+                box.setChecked(picked.contains(pkg));
+                row.addView(box);
+                TextView text = new TextView(SettingsActivity.this);
+                String label = labelByPkg.get(pkg);
+                text.setText((label == null ? pkg : label) + "\n" + pkg);
+                text.setTextSize(13.0f);
+                text.setTextColor(TXT);
+                row.addView(text, new LinearLayout.LayoutParams(0, -2, 1.0f));
+                return row;
+            }
+        };
+        listView.setAdapter(adapter);
+
+        final Runnable refreshTitle = new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.49
+            @Override // java.lang.Runnable
+            public void run() {
+                title.setText("锁定名单 · 已选 " + picked.size() + " / " + allPkgs.size());
+                adapter.notifyDataSetChanged();
+            }
+        };
+
+        listView.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.50
+            @Override // android.widget.AdapterView.OnItemClickListener
+            public void onItemClick(android.widget.AdapterView<?> adapterView, View view, int i, long j) {
+                String pkg = shown.get(i);
+                if (!picked.remove(pkg)) {
+                    picked.add(pkg);
+                }
+                adapter.notifyDataSetChanged();
+                refreshTitle.run();
+            }
+        });
+
+        search.addTextChangedListener(new android.text.TextWatcher() { // from class: io.github.huxc573.losenhance.SettingsActivity.51
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i2, int i3) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable editable) {
+                String key = editable == null ? "" : editable.toString().trim().toLowerCase();
+                shown.clear();
+                for (String pkg : allPkgs) {
+                    String label = labelByPkg.get(pkg);
+                    if (key.length() == 0
+                            || pkg.toLowerCase().contains(key)
+                            || (label != null && label.toLowerCase().contains(key))) {
+                        shown.add(pkg);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+            }
+        });
+
+        LinearLayout ops = new LinearLayout(this);
+        ops.setOrientation(0);
+        ops.setPadding(0, dp(6), 0, dp(6));
+        ops.addView(actionButton("全选", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.52
+            @Override // java.lang.Runnable
+            public void run() {
+                picked.addAll(shown);
+                refreshTitle.run();
+            }
+        }));
+        ops.addView(actionButton("反选", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.53
+            @Override // java.lang.Runnable
+            public void run() {
+                for (String pkg : shown) {
+                    if (!picked.remove(pkg)) {
+                        picked.add(pkg);
+                    }
+                }
+                refreshTitle.run();
+            }
+        }));
+        ops.addView(actionButton("清空", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.54
+            @Override // java.lang.Runnable
+            public void run() {
+                picked.removeAll(shown);
+                refreshTitle.run();
+            }
+        }));
+        root.addView(ops);
+        root.addView(listView);
+
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(0);
+        bottom.setPadding(0, dp(10), 0, 0);
+        bottom.addView(actionButton("取消", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.55
+            @Override // java.lang.Runnable
+            public void run() {
+                dialog.dismiss();
+            }
+        }));
+        bottom.addView(actionButton("保存", new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.56
+            @Override // java.lang.Runnable
+            public void run() {
+                dialog.dismiss();
+                SettingsActivity.this.saveLockList(new TreeSet<>(picked));
+            }
+        }));
+        root.addView(bottom);
+
+        dialog.setContentView(root);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.92), -2);
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+        }
+        dialog.show();
+        Window shown2 = dialog.getWindow();
+        if (shown2 != null) {
+            shown2.setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.92), -2);
+        }
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public void saveLockList(final TreeSet<String> selected) {
+        Toast.makeText(this, "正在写入名单…", 0).show();
+        new Thread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.45
+            @Override // java.lang.Runnable
+            public void run() {
+                String error = null;
+                try {
+                    ConfigIO.writeTaskLocks(selected);
+                    StringBuilder sb = new StringBuilder();
+                    for (String pkg : selected) {
+                        sb.append(pkg).append('\n');
+                    }
+                    SettingsActivity.this.prefs.edit().putString(LOCK_MIRROR, sb.toString()).commit();
+                } catch (Throwable th) {
+                    error = String.valueOf(th);
+                }
+                final String errorText = error;
+                SettingsActivity.this.runOnUiThread(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.45.1
+                    @Override // java.lang.Runnable
+                    public void run() {
+                        if (SettingsActivity.this.isFinishing() || SettingsActivity.this.isDestroyed()) {
+                            return;
+                        }
+                        if (errorText != null) {
+                            Toast.makeText(SettingsActivity.this, "写名单失败：" + errorText, 1).show();
+                            return;
+                        }
+                        SettingsActivity.this.lockListStatus.setText("锁定名单：" + selected.size() + " 项，重启桌面后生效。");
+                        Toast.makeText(SettingsActivity.this, "已保存 " + selected.size() + " 项", 0).show();
+                        new AlertDialog.Builder(SettingsActivity.this)
+                                .setMessage("名单已保存，现在重启桌面生效？")
+                                .setPositiveButton("重启桌面", new DialogInterface.OnClickListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.45.1.1
+                                    @Override // android.content.DialogInterface.OnClickListener
+                                    public void onClick(DialogInterface dialogInterface, int i) {
+                                        ConfigIO.restartLauncher();
+                                        Toast.makeText(SettingsActivity.this, "桌面已重启", 0).show();
+                                    }
+                                })
+                                .setNegativeButton("稍后", null)
+                                .show();
+                    }
+                });
+            }
+        }, "lock-list-write").start();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
