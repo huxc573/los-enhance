@@ -76,7 +76,6 @@ public class SettingsActivity extends Activity {
     private CheckBox renameShotCheck;
     private EditText rowsInput;
     private CheckBox shortcutLockCheck;
-    private TextView status;
     private CheckBox threeFingerCheck;
     private CheckBox threeFingerSwallowCheck;
     private final List<CheckBox> fiveGChecks = new ArrayList();
@@ -99,9 +98,6 @@ public class SettingsActivity extends Activity {
         ALog.log("SettingsActivity.onCreate 框架已连接=" + AppPrefs.connected());
         checkRoot();
         refreshLockCount();
-        if (!zConnected) {
-            this.status.setText(((Object) this.status.getText()) + "\n未连接 Xposed 服务：设置只存在本机。");
-        }
         if (!zConnected) {
             new Handler().postDelayed(new Runnable() { // from class: io.github.huxc573.losenhance.SettingsActivity.1
                 @Override // java.lang.Runnable
@@ -447,13 +443,6 @@ public class SettingsActivity extends Activity {
             }
         });
         linearLayout.addView(resetButton);
-        TextView textView13 = new TextView(this);
-        this.status = textView13;
-        textView13.setTextColor(TXT_DIM);
-        this.status.setTextSize(12.0f);
-        this.status.setPadding(0, dp(12), 0, 0);
-        this.status.setText("当前保存值：列 " + this.prefs.getInt(Config.KEY_COLS, 3) + " / 行 " + this.prefs.getInt(Config.KEY_ROWS, 5) + " / 锁定 " + (this.prefs.getBoolean(Config.KEY_LOCK_ENABLED, true) ? "开" : "关") + " / 文件夹透明度 " + this.prefs.getInt(Config.KEY_FOLDER_BG_ALPHA, 0) + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.prefs.getBoolean(Config.KEY_CALL_RECORD_AUTO, true) ? "开" : "关"));
-        linearLayout.addView(this.status);
         Ui.tintControls(scrollView);
         scrollView.setOnTouchListener(new View.OnTouchListener() { // from class: io.github.huxc573.losenhance.SettingsActivity.13
             @Override // android.view.View.OnTouchListener
@@ -483,7 +472,6 @@ public class SettingsActivity extends Activity {
         this.colsInput.setText(String.valueOf(i));
         this.rowsInput.setText(String.valueOf(i2));
         this.folderAlphaInput.setText(String.valueOf(range));
-        this.status.setText("已保存：列 " + i + " / 行 " + i2 + " / 锁定 " + (this.lockCheck.isChecked() ? "开" : "关") + " / 文件夹透明度 " + range + "% / 5G " + fiveGSummary() + " / 自动录音 " + (this.callRecordCheck.isChecked() ? "开" : "关"));
         Toast.makeText(this, "已保存：5G 约 3 秒生效，其余重开对应进程生效", 0).show();
     }
 
